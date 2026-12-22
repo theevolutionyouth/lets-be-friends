@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Let's be friends board</title>
+<meta name="claude:search" content="A snakes and ladders web app for a friendship campaign. Players type their name to open their own board, then tap plus one or minus one to move the avatar across a colourful 25-square board with ladders and snakes. Each landing asks for a group photo and the names and contacts of new friends, building a journal and a recap image of the whole board to save.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fffbd0,#1c1a12);--ink:light-dark(#141414,#fff6cf);--mute:light-dark(#5b5640,#c9c09a);
+--card:light-dark(#fff4b3,#29261b);--line:light-dark(#141414,#fff6cf);
+--red:#f96e4f;--green:#8fbd6e;--teal:#43aa8b;--gold:#f6c657}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1{margin:0;font-size:clamp(38px,6vw,52px);line-height:1.05;font-weight:800}
+h1 i{font:400 1.18em/1 'Caveat Brush',cursive;font-style:normal}
+h2{font-size:22px;line-height:1.2;margin:0 0 12px;font-weight:800}
+button,.btn{font:inherit;font-weight:700;border:2.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;min-height:44px;padding:8px 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+button:hover,.btn:hover{background:var(--card)}
+button.go{background:var(--ink);color:var(--bg)}
+button.go:hover{background:var(--teal);color:#141414;border-color:var(--teal)}
+button.lite{border-width:0;background:none;text-decoration:underline;text-underline-offset:3px;padding-inline:6px}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+textarea{min-height:70px;resize:vertical}
+label{font-weight:500}
+.muted{color:var(--mute);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* welcome */
+#welcome{min-height:100dvh;display:grid;place-items:center;padding:24px max(16px,4vw)}
+.wbox{width:min(520px,100%);text-align:center}
+.wbox .ava{width:min(150px,36vw);margin:10px auto 6px;display:block;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-3deg)}}
+.wbox p.lead{font-size:18px;margin:6px 0 20px}
+.namef{display:flex;gap:10px;flex-wrap:wrap}
+.namef input{flex:1 1 220px;width:auto;font-size:20px;padding:14px 16px;border-width:3px;border-radius:16px;text-align:center}
+.namef button{flex:1 1 120px;font-size:18px;border-radius:16px}
+.who{margin-top:28px;text-align:start}
+.who h2{font-size:18px;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border-radius:99px;min-height:40px;padding:4px 14px;font-weight:500}
+.chips button b{font-weight:800}
+.chips button span{color:var(--mute);font-size:14px}
+
+/* game */
+.top{max-width:1240px;margin:0 auto;padding:18px max(16px,4vw) 10px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 20px}
+.top h1{font-size:clamp(32px,5vw,44px)}
+.hi{margin:2px 0 0;font-size:18px}
+.lay{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw) 40px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.lay{grid-template-columns:minmax(0,1fr)}}
+.boardcol{position:sticky;top:12px}
+@media(max-width:860px){.boardcol{position:static}}
+.board{position:relative;aspect-ratio:860/947;border:3px solid #141414;border-radius:6px;overflow:hidden;background:#fffbd0;box-shadow:8px 8px 0 var(--ink)}
+.board img.art{position:absolute;inset:0;width:100%;height:100%;display:block}
+.board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tok{position:absolute;width:11%;transform:translate(-50%,-56%);transition:left .24s ease,top .24s ease;z-index:3;text-align:center;pointer-events:none}
+.tok img{width:100%;display:block;filter:drop-shadow(0 4px 0 rgba(0,0,0,.25))}
+.tok span{display:inline-block;margin-top:-2px;font-weight:700;font-size:clamp(11px,1.5vw,14px);background:#fffbd0;color:#141414;border:2px solid #141414;border-radius:99px;padding:0 8px;white-space:nowrap;max-width:220%;overflow:hidden;text-overflow:ellipsis}
+.tok.r span{transform:translateX(-38%)}.tok.l span{transform:translateX(38%)}
+.tok.hop img{animation:hop .26s ease}
+@keyframes hop{50%{transform:translateY(-24%)}}
+.tok.slide{transition:left .9s cubic-bezier(.5,0,.3,1),top .9s cubic-bezier(.5,0,.3,1)}
+@media(prefers-reduced-motion:reduce){.tok,.tok.slide{transition:none}.tok.hop img,.wbox .ava{animation:none}}
+.pad{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:22px}
+.pad button{min-height:72px;min-width:96px;font-size:30px;border-width:3px;border-radius:20px}
+.pad .plus{background:var(--red);color:#141414;border-color:#141414}
+.pad .plus:hover{background:var(--gold)}
+.pad .mid{text-align:center}
+.pad .sq{font-size:34px;font-weight:800;line-height:1}
+.bar{height:12px;border:2.5px solid var(--line);border-radius:99px;overflow:hidden;background:var(--bg);margin-top:8px}
+.bar i{display:block;height:100%;background:var(--teal);transition:width .4s}
+.tally{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tally div{border:2.5px solid var(--line);border-radius:14px;padding:8px;text-align:center;background:var(--card)}
+.tally b{display:block;font-size:24px;line-height:1.1}
+.tally span{font-size:13px;color:var(--mute)}
+.jhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.entries{display:grid;gap:12px;list-style:none;margin:0;padding:0}
+.entry{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;padding:12px;border:2.5px solid var(--line);border-radius:18px;background:var(--card)}
+.entry .pic{width:96px;height:96px;border-radius:12px;border:2px solid #141414;display:grid;place-items:center;font-weight:800;font-size:30px;overflow:hidden;color:#141414}
+.entry .pic img{width:100%;height:100%;object-fit:cover}
+.entry p{margin:2px 0}
+.meta{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:14px;color:var(--mute)}
+.meta b{color:var(--ink);font-size:16px}
+.fr{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.fr span{background:var(--bg);border:2px solid var(--line);border-radius:99px;padding:1px 10px;font-size:14px}
+.fr span i{font-style:normal;color:var(--mute)}
+.ops{display:flex;flex-wrap:wrap;gap:0 4px}
+.ops button{min-height:36px;font-size:14px}
+.empty{padding:22px;border:2.5px dashed var(--line);border-radius:18px;color:var(--mute);text-align:center}
+.done{margin-top:18px;padding:18px;border:3px solid var(--line);border-radius:20px;background:var(--gold);color:#141414;text-align:center}
+.done p{margin:0 0 10px;font:400 34px/1.05 'Caveat Brush',cursive}
+.done button{border-color:#141414;background:#141414;color:#fffbd0}
+
+dialog{border:3px solid var(--line);border-radius:22px;background:var(--bg);color:var(--ink);padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
+dialog::backdrop{background:rgba(20,18,10,.55)}
+dialog form{padding:20px}
+.dh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
+.dh h2{margin:0}
+.land{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.land .num{width:64px;height:64px;flex:none;border-radius:16px;border:3px solid #141414;display:grid;place-items:center;font-size:30px;font-weight:800;color:#141414}
+.land p{margin:0}
+.field{display:grid;gap:6px;margin-bottom:14px}
+.photo{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.photo input{position:absolute;opacity:0;width:1px;height:1px}
+.photo .btn{background:var(--teal);color:#141414;border-color:#141414}
+.photo img{width:96px;height:96px;object-fit:cover;border-radius:12px;border:2.5px solid var(--line)}
+.friend{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;margin-bottom:8px}
+.friend button{padding:0}
+.fh{margin-bottom:0;font-weight:500}
+@media(max-width:460px){.friend{grid-template-columns:minmax(0,1fr) 44px}.friend input:nth-child(2){grid-column:1;grid-row:2}.fh{display:none}}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.acts .go{flex:1 1 200px}
+#recapDlg{width:min(760px,calc(100vw - 24px))}
+#recapImg{width:100%;border-radius:12px;border:2px solid var(--line);display:block;margin:10px 0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-weight:700;padding:12px 20px;border-radius:99px;z-index:50;opacity:0;transition:opacity .25s;pointer-events:none;max-width:calc(100vw - 32px);text-align:center}
+.toast.on{opacity:1}
+.warn{color:var(--red)}
+</style>
+</head>
+<body>
+
+<section id="welcome">
+  <div class="wbox">
+    <h1><i>snakes</i> + ladders</h1>
+    <img class="ava" id="welAva" src="avatar.png" alt="">
+    <p class="lead">Let's be friends! Type your name.</p>
+    <form class="namef" id="nameForm">
+      <input id="nameIn" autocomplete="nickname" maxlength="30" placeholder="Your name" aria-label="Your name">
+      <button class="go" id="nameGo">Let's go</button>
+    </form>
+    <p class="muted" id="welMsg">Getting the board ready…</p>
+    <div class="who" id="who" hidden>
+      <h2>Already playing</h2>
+      <div class="chips" id="chips"></div>
+    </div>
+  </div>
+</section>
+
+<div id="game" hidden>
+  <header class="top">
+    <div>
+      <h1><i>snakes</i> + ladders</h1>
+      <p class="hi">Hi <b id="hiName"></b> — tap +1 each time you move.</p>
+    </div>
+    <div class="row">
+      <button type="button" id="openSet">Settings</button>
+      <button type="button" id="switch">Switch player</button>
+    </div>
+  </header>
+  <main class="lay">
+    <section class="boardcol" aria-label="Board">
+      <div class="board" id="board">
+        <img class="art" src="board.jpg" alt="Snakes and ladders board, squares 1 to 25">
+        <svg id="marks" viewBox="0 0 860 947" aria-hidden="true"></svg>
+        <div class="tok" id="tok"><img id="tokImg" src="avatar.png" alt=""><br><span id="tokName"></span></div>
+      </div>
+      <div class="pad">
+        <button type="button" id="minus" aria-label="Move back one square">−1</button>
+        <div class="mid"><div class="sq" id="sq">1</div><div class="muted" id="sqLbl">of 25</div><div class="bar"><i id="barFill" style="width:0%"></i></div></div>
+        <button type="button" class="plus" id="plus" aria-label="Move forward one square">+1</button>
+      </div>
+      <div class="done" id="done" hidden><p>Woohoo!</p><button type="button" id="recapBtn">See your recap!</button></div>
+    </section>
+    <section>
+      <div class="tally" id="tally"></div>
+      <div style="margin-top:24px">
+        <div class="jhead"><h2 style="margin:0">Friendship journal</h2><button type="button" id="recapAny">Recap</button></div>
+        <ol class="entries" id="entries"></ol>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="memDlg">
+  <form method="dialog" id="memForm">
+    <div class="dh"><h2 id="memTitle">Nice move!</h2><button value="cancel" aria-label="Close">Later</button></div>
+    <div class="land"><div class="num" id="memNum">1</div><p id="memSub">Take a group pic and exchange contacts!</p></div>
+    <div class="field">
+      <span style="font-weight:500">Group pic</span>
+      <div class="photo"><label class="btn" for="mPhoto">Take or add pic</label><input type="file" id="mPhoto" accept="image/*"><img id="mPrev" alt="Selected photo" hidden><button type="button" class="lite" id="mClear" hidden>Remove</button></div>
+    </div>
+    <div class="field">
+      <div class="friend fh" aria-hidden="true"><span>Name</span><span>Contact</span></div>
+      <div id="friends"></div>
+      <div><button type="button" class="lite" id="addFriend">+ Add another person</button></div>
+    </div>
+    <div class="field"><label for="mNote">Notes</label><textarea id="mNote" placeholder="What did you do together?"></textarea></div>
+    <div class="acts"><button type="button" class="go" id="mSave">Save memory</button><button value="cancel">Skip</button></div>
+    <p class="muted" id="mMsg"></p>
+  </form>
+</dialog>
+
+<dialog id="setDlg">
+  <form method="dialog">
+    <div class="dh"><h2>Settings</h2><button value="cancel">Close</button></div>
+    <div id="jumpSet" hidden>
+    <div class="field"><label for="sLad">Ladders (from-to)</label><input id="sLad"></div>
+    <div class="field"><label for="sSnk">Snakes (from-to)</label><input id="sSnk"></div>
+    <p class="muted">Only you, as the owner, can see and change these. They apply to every player.</p>
+    <div class="acts"><button type="button" class="go" id="setSave">Save</button></div>
+    <hr style="border:0;border-top:2px dashed var(--line);margin:18px 0">
+    </div>
+    <h2 style="font-size:18px">Back to square 1</h2>
+    <p class="muted">Moves your avatar back to the start. Your journal stays.</p>
+    <div class="row"><button type="button" id="reset">Restart my board…</button><button type="button" id="resetYes" class="warn" hidden>Yes, back to square 1</button></div>
+  </form>
+</dialog>
+
+<dialog id="recapDlg">
+  <form method="dialog">
+    <div class="dh"><h2>Your recap</h2><button value="cancel">Close</button></div>
+    <p class="muted" id="recapMsg">Building the recap…</p>
+    <img id="recapImg" alt="Recap of the board with every photo and friend" hidden>
+    <div class="acts"><button type="button" class="go" id="recapSave">Save recap image</button></div>
+    <p class="muted">On a phone you can also press and hold the image to save it.</p>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LAST=25,TONES=['#43aa8b','#f96e4f','#8fbd6e','#f6c657'];
+const DEFS={lad:'4-6, 10-11, 13-22',snk:'17-15, 12-7, 8-2'};
+let S={...DEFS};
+let me=null;                       // {key,name}
+let P={pos:1,ups:0,downs:0,moves:0};
+let E=[];                          // entries of this player
+let ALL=[];                        // players list for welcome
+let owner=false,busy=false,db=null,assets=null,downloads=null,remote=false,unsubs=[];
+let mem={id:null,square:1,friends:[{n:'',c:''}],note:'',photo:null},memBlob=null,memURL=null,memWait=null;
+
+/* ---------- geometry ---------- */
+const cell=n=>{const i=n-1,r=Math.floor(i/5),c=r%2?4-i%5:i%5;return{x:(c+.5)*172,y:(4-r+.5)*189.4}};
+const tone=n=>{const i=n-1,r=Math.floor(i/5),c=r%2?4-i%5:i%5;return TONES[(c+r*2)%4]};
+const pairs=s=>{const m={};String(s||'').split(/[,;\n]+/).forEach(p=>{const[a,b]=p.trim().split(/[-–>→ ]+/).map(Number);if(a>1&&a<LAST&&b>=1&&b<=LAST&&a!==b)m[a]=b});return m};
+const jumps=()=>({...pairs(S.lad),...pairs(S.snk)});
+const keyOf=n=>{const s=n.trim().toLowerCase().replace(/\s+/g,' ');return 'p-'+[...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,180)};
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function fmtDate(d){const[y,m,dd]=String(d).split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString(undefined,{day:'numeric',month:'short'})}
+
+/* ---------- avatar with the cream background removed ---------- */
+let avatarImg=null;
+(()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);
+ try{const d=x.getImageData(0,0,c.width,c.height),p=d.data;for(let k=0;k<p.length;k+=4){if(p[k]>235&&p[k+1]>230&&p[k+2]>170&&p[k+2]<230)p[k+3]=0}x.putImageData(d,0,0);const u=c.toDataURL('image/png');$('tokImg').src=u;$('welAva').src=u;const a=new Image();a.src=u;avatarImg=a}catch(e){avatarImg=im}};im.src='avatar.png'})();
+
+/* ---------- local fallback storage ---------- */
+const LS='lbf-board-v2';
+const lsAll=()=>{try{return JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){return{}}};
+const lsPut=o=>{try{localStorage.setItem(LS,JSON.stringify(o))}catch(e){}};
+let idb=null;
+function idbOpen(){return idb||(idb=new Promise((res,rej)=>{try{const r=indexedDB.open('lbf-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}))}
+async function idbPut(id,b){const d=await idbOpen();return new Promise((res,rej)=>{const t=d.transaction('p','readwrite');t.objectStore('p').put(b,id);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+async function idbGet(id){const d=await idbOpen();return new Promise(res=>{const r=d.transaction('p').objectStore('p').get(id);r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(null)})}
+const urlCache={};
+async function photoSrc(p){if(!p)return null;if(p.startsWith('local:')){if(urlCache[p])return urlCache[p];const b=await idbGet(p);return b?(urlCache[p]=URL.createObjectURL(b)):null}return '/_blob/'+p}
+
+/* ---------- storage API ---------- */
+async function savePhoto(b){if(remote&&assets){const r=await assets.upload(b);return r.id}const id='local:'+Date.now().toString(36);await idbPut(id,b);return id}
+async function savePlayer(){const doc={name:me.name,...P,updated:Date.now()};
+ if(remote)await db.doc('players/'+me.key).set(doc);else{const o=lsAll();o.players=o.players||{};o.players[me.key]={...(o.players[me.key]||{}),...doc};lsPut(o)}}
+async function putEntry(e){const i=E.findIndex(x=>x.id===e.id);if(i<0)E.push(e);else E[i]=e;E.sort((a,b)=>a.t-b.t);
+ if(remote)await db.doc('players/'+me.key+'/entries/'+e.id).set(e);else{const o=lsAll();o.players[me.key].E=E;lsPut(o)}}
+async function dropEntry(id){E=E.filter(x=>x.id!==id);if(remote)await db.doc('players/'+me.key+'/entries/'+id).delete();else{const o=lsAll();o.players[me.key].E=E;lsPut(o)}}
+async function saveSettings(){if(remote)await db.doc('meta/settings').set(S);else{const o=lsAll();o.S=S;lsPut(o)}}
+async function prep(f){let bmp;try{bmp=await createImageBitmap(f)}catch(e){bmp=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(f)})}
+ const k=Math.min(1,1600/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.86))}
+
+/* ---------- welcome ---------- */
+function renderWho(){const l=[...ALL].filter(p=>p&&p.name).sort((a,b)=>(b.pos||1)-(a.pos||1)).slice(0,30);$('who').hidden=!l.length;
+ $('chips').innerHTML=l.map(p=>`<button type="button" data-name="${esc(p.name)}"><b>${esc(p.name)}</b><span>· square ${esc(p.pos||1)}</span></button>`).join('')}
+$('chips').onclick=e=>{const b=e.target.closest('[data-name]');if(b){$('nameIn').value=b.dataset.name;enter(b.dataset.name)}};
+$('nameForm').onsubmit=e=>{e.preventDefault();enter($('nameIn').value)};
+async function enter(name){
+ name=String(name||'').trim().replace(/\s+/g,' ');if(!name){$('nameIn').focus();toast('Type your name first');return}
+ $('nameGo').disabled=true;await ready;
+ me={key:keyOf(name),name};try{localStorage.setItem('lbf-me',name)}catch(e){}
+ E=[];P={pos:1,ups:0,downs:0,moves:0};
+ try{
+  if(remote){const s=await db.doc('players/'+me.key).get();if(s.exists){const d=s.data();P={pos:d.pos||1,ups:d.ups||0,downs:d.downs||0,moves:d.moves||0};me.name=d.name||name}else{await savePlayer()}
+   unsubs.forEach(u=>u());unsubs=[db.collection('players/'+me.key+'/entries').onSnapshot(sn=>{if(busy)return;E=sn.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>a.t-b.t);render()},()=>{}),
+    db.doc('players/'+me.key).onSnapshot(sn=>{if(busy||!sn.exists)return;const d=sn.data();P={pos:d.pos||1,ups:d.ups||0,downs:d.downs||0,moves:d.moves||0};render()},()=>{})]}
+  else{const o=lsAll(),p=o.players?.[me.key];if(p){P={pos:p.pos||1,ups:p.ups||0,downs:p.downs||0,moves:p.moves||0};E=p.E||[];me.name=p.name||name}else await savePlayer()}
+ }catch(err){$('nameGo').disabled=false;toast('Could not open the board — try again');return}
+ $('nameGo').disabled=false;$('welcome').hidden=true;$('game').hidden=false;scrollTo(0,0);toast(P.moves?`Welcome back, ${me.name}!`:`Welcome, ${me.name}!`);render()}
+$('switch').onclick=()=>{unsubs.forEach(u=>u());unsubs=[];me=null;$('game').hidden=true;$('welcome').hidden=false;$('nameIn').value='';if(!remote){ALL=Object.values(lsAll().players||{});renderWho()}$('nameIn').focus()};
+
+/* ---------- game render ---------- */
+function placeTok(n){const p=cell(n),t=$('tok');t.classList.toggle('r',p.x>700);t.classList.toggle('l',p.x<100);t.style.left=p.x/860*100+'%';t.style.top=p.y/947*100+'%'}
+function marksSVG(){const by={};E.forEach(e=>{by[e.square]=(by[e.square]||0)+1});
+ return Object.entries(by).map(([sq,c])=>{const p=cell(+sq);return `<g><circle cx="${p.x+56}" cy="${p.y-58}" r="22" fill="#fffbd0" stroke="#141414" stroke-width="3"/><path d="M${p.x+44} ${p.y-50}h24v-14h-6l-3-4h-6l-3 4h-6z" fill="#141414"/><circle cx="${p.x+56}" cy="${p.y-57}" r="4" fill="#fffbd0"/>${c>1?`<text x="${p.x+76}" y="${p.y-32}" font-family="Rubik,sans-serif" font-weight="800" font-size="20" fill="#141414">${c}</text>`:''}</g>`}).join('')}
+function friendsMet(){const s=new Set();E.forEach(e=>(e.friends||[]).forEach(f=>f.n&&s.add(f.n.trim().toLowerCase())));return s.size}
+function render(){if(!me)return;
+ const p=P.pos,fin=p>=LAST;
+ if(!busy)placeTok(p);
+ $('hiName').textContent=me.name;$('tokName').textContent=me.name;
+ $('sq').textContent=p;$('sqLbl').textContent=fin?'finished!':'of 25';$('barFill').style.width=(p-1)/(LAST-1)*100+'%';
+ $('plus').disabled=fin||busy;$('minus').disabled=p<=1||busy;$('done').hidden=!fin;
+ $('marks').innerHTML=marksSVG();
+ const photos=E.filter(e=>e.photo).length;
+ $('tally').innerHTML=[[friendsMet(),'friends met'],[photos,'photos'],[P.ups,'ladders'],[P.downs,'snakes']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
+ renderJournal()}
+function renderJournal(){const ol=$('entries');
+ if(!E.length){ol.innerHTML='<li class="empty">Tap +1 to move. Every square you land, take a photo.</li>';return}
+ ol.innerHTML=[...E].reverse().map(e=>`<li class="entry"><div class="pic" style="background:${tone(e.square)}" data-photo="${esc(e.photo||'')}">${esc(e.square)}</div><div>
+  <div class="meta"><b>Square ${esc(e.square)}</b><span>${esc(fmtDate(e.date))}</span></div>
+  ${(e.friends||[]).length?`<div class="fr">${e.friends.map(f=>`<span>${esc(f.n)}${f.c?` <i>${esc(f.c)}</i>`:''}</span>`).join('')}</div>`:''}
+  ${e.note?`<p>${esc(e.note)}</p>`:''}
+  <div class="ops"><button type="button" class="lite" data-edit="${esc(e.id)}">Edit</button><button type="button" class="lite" data-del="${esc(e.id)}">Delete</button></div></div></li>`).join('');
+ ol.querySelectorAll('.pic[data-photo]').forEach(async el=>{const u=await photoSrc(el.dataset.photo);if(u){const im=new Image();im.alt='Group photo';im.src=u;el.textContent='';el.appendChild(im)}})}
+
+/* ---------- moving ---------- */
+const sleep=ms=>new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion: reduce)').matches?0:ms));
+function hop(){const t=$('tok');t.classList.remove('hop');void t.offsetWidth;t.classList.add('hop')}
+async function move(d){
+ if(busy||!me)return;const from=P.pos;
+ if(d>0&&from>=LAST||d<0&&from<=1)return;
+ const land=from+d,j=d>0?jumps()[land]:null,to=j||land,prevP={...P};
+ P={...P,pos:to,moves:P.moves+1,ups:P.ups+(j&&j>land?1:0),downs:P.downs+(j&&j<land?1:0)};
+ busy=true;render();
+ let failed=false;const saving=savePlayer().catch(()=>{failed=true});
+ hop();placeTok(land);await sleep(320);
+ if(j){toast(j>land?`Ladder! Up to ${j}`:`Oh no, a snake! Down to ${j}`);await sleep(350);const t=$('tok');t.classList.add('slide');placeTok(j);await sleep(950);t.classList.remove('slide')}
+ await saving;busy=false;
+ if(failed){P=prevP;render();toast('Could not save the move — try again');return}
+ render();
+ if(d>0)openMem(null,to,j?(j>land?'up':'down'):null)}
+$('plus').onclick=()=>move(1);$('minus').onclick=()=>move(-1);
+addEventListener('keydown',e=>{if($('game').hidden||document.querySelector('dialog[open]')||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight'||e.key==='+')move(1);if(e.key==='ArrowLeft'||e.key==='-')move(-1)});
+
+/* ---------- memory prompt ---------- */
+function friendRows(){$('friends').innerHTML=mem.friends.map((f,i)=>`<div class="friend"><input id="fn${i}" data-i="${i}" data-k="n" placeholder="Name" aria-label="Name ${i+1}" value="${esc(f.n)}"><input id="fc${i}" data-i="${i}" data-k="c" placeholder="Contact" aria-label="Contact ${i+1}" value="${esc(f.c)}"><button type="button" data-rm="${i}" aria-label="Remove person ${i+1}">✕</button></div>`).join('')}
+$('friends').oninput=e=>{const t=e.target;if(t.dataset.i!=null)mem.friends[+t.dataset.i][t.dataset.k]=t.value};
+$('friends').onclick=e=>{const b=e.target.closest('[data-rm]');if(!b)return;mem.friends.splice(+b.dataset.rm,1);if(!mem.friends.length)mem.friends.push({n:'',c:''});friendRows()};
+$('addFriend').onclick=()=>{mem.friends.push({n:'',c:''});friendRows();$('fn'+(mem.friends.length-1)).focus()};
+$('mNote').oninput=e=>mem.note=e.target.value;
+function setPrev(u){memURL=u;$('mPrev').hidden=!u;if(u)$('mPrev').src=u;$('mClear').hidden=!u}
+async function openMem(id,square,jump){
+ const e=id?E.find(x=>x.id===id):null;
+ mem={id:e?.id||null,square:e?.square||square,friends:e?.friends?.length?e.friends.map(f=>({...f})):[{n:'',c:''}],note:e?.note||'',photo:e?.photo||null};
+ memBlob=null;memWait=null;setPrev(e?.photo?await photoSrc(e.photo):null);
+ $('memNum').textContent=mem.square;$('memNum').style.background=tone(mem.square);
+ $('memTitle').textContent=e?'Edit memory':jump==='up'?'Ladder climbed!':jump==='down'?'Snake slide!':mem.square>=LAST?'Finish line!':'Nice move!';
+ $('memSub').textContent=e?`Square ${mem.square} · ${fmtDate(e.date)}`:`You're on square ${mem.square}. Take a group pic and exchange contacts!`;
+ $('mNote').value=mem.note;$('mMsg').textContent='';friendRows();$('memDlg').returnValue='';$('memDlg').showModal()}
+$('mPhoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('mMsg').textContent='Preparing photo…';memWait=prep(f);try{memBlob=await memWait;setPrev(URL.createObjectURL(memBlob));$('mMsg').textContent=''}catch(err){$('mMsg').textContent='Could not read that photo.'}memWait=null};
+$('mClear').onclick=()=>{memBlob=null;mem.photo=null;setPrev(null)};
+$('mSave').onclick=async()=>{
+ const friends=mem.friends.map(f=>({n:f.n.trim(),c:f.c.trim()})).filter(f=>f.n||f.c);
+ if(!memBlob&&!memWait&&!mem.photo&&!friends.length&&!mem.note.trim()&&!mem.id){$('memDlg').close('skip');return}
+ $('mSave').disabled=true;$('mMsg').textContent='Saving…';
+ try{if(memWait)await memWait}catch(e){}
+ let photo=mem.photo;
+ try{if(memBlob)photo=await savePhoto(memBlob)}catch(e){$('mMsg').textContent='Photo could not be uploaded — saved without it.'}
+ const old=mem.id?E.find(x=>x.id===mem.id):null;
+ const entry={id:mem.id||'e'+Date.now().toString(36),t:old?.t||Date.now(),date:old?.date||today(),square:mem.square,photo:photo||null,friends,note:mem.note.trim()};
+ try{await putEntry(entry);$('memDlg').close('saved');render();toast(friends.length?`Saved — ${friends.length} new friend${friends.length>1?'s':''}!`:'Memory saved')}
+ catch(e){$('mMsg').textContent='Could not save. Check the connection and try again.'}
+ $('mSave').disabled=false};
+$('memDlg').addEventListener('close',()=>{if(!mem.id&&P.pos>=LAST&&mem.square>=LAST)setTimeout(openRecap,400)});
+
+/* ---------- journal actions ---------- */
+let delArm=null;
+$('entries').onclick=async e=>{const ed=e.target.closest('[data-edit]'),dl=e.target.closest('[data-del]');
+ if(ed)openMem(ed.dataset.edit);
+ if(dl){const id=dl.dataset.del;if(delArm!==id){delArm=id;dl.textContent='Tap again to delete';setTimeout(()=>{if(delArm===id){delArm=null;renderJournal()}},4000);return}
+  delArm=null;try{await dropEntry(id);render();toast('Memory deleted')}catch(err){toast('Could not delete — try again')}}};
+
+/* ---------- settings ---------- */
+$('openSet').onclick=()=>{$('sLad').value=S.lad;$('sSnk').value=S.snk;$('resetYes').hidden=true;$('setDlg').showModal()};
+$('setSave').onclick=async()=>{if(!owner)return;S={lad:$('sLad').value,snk:$('sSnk').value};try{await saveSettings();$('setDlg').close();toast('Settings saved')}catch(e){toast('Could not save settings')}};
+$('reset').onclick=()=>{$('resetYes').hidden=false};
+$('resetYes').onclick=async()=>{P={pos:1,ups:0,downs:0,moves:0};try{await savePlayer()}catch(e){}$('setDlg').close();render();toast('Back to square 1')};
+
+/* ---------- recap image ---------- */
+const loadImg=src=>new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src});
+function wrap(x,s,X,Y,w,lh,max){const words=String(s).split(/\s+/);let line='',n=0;for(const wd of words){const t=line?line+' '+wd:wd;if(x.measureText(t).width>w&&line){if(n===max-1){while(line&&x.measureText(line+'…').width>w)line=line.slice(0,-1);x.fillText(line+'…',X,Y+n*lh);return}x.fillText(line,X,Y+n*lh);n++;line=wd}else line=t}if(line)x.fillText(line,X,Y+n*lh)}
+let recapBlob=null;
+async function buildRecap(){
+ await document.fonts.ready;
+ const W=1080,pad=60,cols=3,gap=24,tw=(W-pad*2-gap*(cols-1))/cols,th=tw+100,rows=Math.ceil(E.length/cols),bw=W-pad*2,bh=bw*947/860;
+ const H=Math.round(250+bh+150+rows*(th+gap)+90);
+ const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ x.fillStyle='#fffbd0';x.fillRect(0,0,W,H);x.fillStyle='#141414';
+ x.font="400 92px 'Caveat Brush'";const sw=x.measureText('snakes').width;x.font="800 76px Rubik";const lw=x.measureText(' + ladders').width;const sx=(W-sw-lw)/2;
+ x.font="400 92px 'Caveat Brush'";x.fillText('snakes',sx,118);x.font="800 76px Rubik";x.fillText(' + ladders',sx+sw,118);
+ x.textAlign='center';x.font="500 30px Rubik";x.fillText(`Let's be friends · ${me.name}`,W/2,172);
+ const first=E[0]?.date,last=E[E.length-1]?.date;x.font="400 24px Rubik";x.fillStyle='#5b5640';
+ x.fillText(`${first?fmtDate(first)+(last!==first?' – '+fmtDate(last):'')+' · ':''}${P.pos>=LAST?'finished!':'on square '+P.pos}`,W/2,210);
+ const by=240,art=document.querySelector('.board img.art'),board=art.complete&&art.naturalWidth?art:await loadImg(art.src);
+ x.fillStyle='#141414';x.fillRect(pad+8,by+8,bw,bh);if(board)x.drawImage(board,pad,by,bw,bh);x.lineWidth=4;x.strokeRect(pad,by,bw,bh);
+ const su=URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 947" width="860" height="947">${marksSVG()}</svg>`],{type:'image/svg+xml'}));const mk=await loadImg(su);if(mk)x.drawImage(mk,pad,by,bw,bh);URL.revokeObjectURL(su);
+ if(avatarImg){const p=cell(P.pos),k=bw/860,aw=bw*.11,ah=aw*avatarImg.naturalHeight/avatarImg.naturalWidth;x.drawImage(avatarImg,pad+p.x*k-aw/2,by+p.y*k-ah*.56,aw,ah)}
+ const sy=by+bh+70,stats=[[friendsMet(),'friends met'],[E.filter(e=>e.photo).length,'photos'],[P.ups,'ladders'],[P.downs,'snakes']],cw=(W-pad*2)/stats.length;
+ stats.forEach(([v,l],i)=>{const cx=pad+cw*i+cw/2;x.fillStyle='#141414';x.font="800 48px Rubik";x.fillText(v,cx,sy);x.font="400 22px Rubik";x.fillStyle='#5b5640';x.fillText(l,cx,sy+30)});
+ const gy=sy+80;
+ for(let i=0;i<E.length;i++){const e=E[i],cx=pad+(i%cols)*(tw+gap),cy=gy+Math.floor(i/cols)*(th+gap);
+  x.fillStyle=tone(e.square);x.fillRect(cx,cy,tw,tw);
+  const u=await photoSrc(e.photo),im=u?await loadImg(u):null;
+  if(im){const s=Math.min(im.width,im.height);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,cx,cy,tw,tw)}
+  else{x.fillStyle='#141414';x.font="800 72px Rubik";x.textAlign='center';x.fillText(e.square,cx+tw/2,cy+tw/2+26)}
+  x.strokeStyle='#141414';x.lineWidth=3;x.strokeRect(cx,cy,tw,tw);
+  x.fillStyle='#fffbd0';x.beginPath();x.arc(cx+30,cy+30,22,0,7);x.fill();x.stroke();x.fillStyle='#141414';x.font="800 22px Rubik";x.textAlign='center';x.fillText(e.square,cx+30,cy+38);
+  x.textAlign='left';x.font="700 20px Rubik";x.fillText(`Square ${e.square} · ${fmtDate(e.date)}`,cx,cy+tw+30);
+  x.font="400 19px Rubik";x.fillStyle='#3a3728';const names=(e.friends||[]).map(f=>f.n).filter(Boolean).join(', ');wrap(x,names?'With '+names:(e.note||''),cx,cy+tw+56,tw,24,2)}
+ x.textAlign='center';x.fillStyle='#141414';x.font="400 22px Rubik";x.fillText('+ E V O Y T H',W/2,H-36);
+ return new Promise(r=>c.toBlob(r,'image/jpeg',.9))}
+async function openRecap(){if($('recapDlg').open)return;
+ $('recapImg').hidden=true;$('recapMsg').textContent='Building the recap…';$('recapSave').hidden=!downloads;$('recapSave').disabled=true;$('recapDlg').showModal();
+ try{recapBlob=await buildRecap();$('recapImg').src=URL.createObjectURL(recapBlob);$('recapImg').hidden=false;$('recapMsg').textContent=E.length?'Every square, every photo, every new friend.':'No memories yet — here is your board so far.';$('recapSave').disabled=false}
+ catch(e){$('recapMsg').textContent='Could not build the recap image.'}}
+$('recapBtn').onclick=openRecap;$('recapAny').onclick=openRecap;
+$('recapSave').onclick=async()=>{if(!downloads||!recapBlob)return;try{await downloads.save({filename:`lets-be-friends-${today()}.jpg`,data:recapBlob});toast('Recap saved')}catch(e){if(e?.code!=='declined')toast('Could not save — press and hold the image instead')}};
+
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+
+/* ---------- start: shared storage if this view has it, else this device ---------- */
+try{$('nameIn').value=localStorage.getItem('lbf-me')||''}catch(e){}
+const ready=(async()=>{
+ const use=n=>window.claude?.use?Promise.race([Promise.resolve(window.claude.use(n)).catch(()=>null),new Promise(r=>setTimeout(()=>r(null),6000))]):Promise.resolve(null);
+ [db,assets,downloads]=await Promise.all([use('db'),use('assets'),use('downloads')]);
+ use('user').then(async u=>{try{owner=db?((await u?.isOwner())??false):true}catch(e){owner=false}$('jumpSet').hidden=!owner});
+ if(db){remote=true;
+  db.doc('meta/settings').onSnapshot(s=>{if(s.exists)S={...DEFS,...s.data()};render()},()=>{});
+  db.collection('players').onSnapshot(sn=>{ALL=sn.docs.map(d=>d.data());renderWho()},()=>{})}
+ else{const o=lsAll();if(o.S)S={...DEFS,...o.S};ALL=Object.values(o.players||{});renderWho()}
+ $('welMsg').textContent=remote?'Your progress is saved to the shared board.':'Progress is saved on this device.'})();
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({name:me?.name||null}));
+const boot=d=>{if(d?.name)enter(d.name)};
+hot?.ready?hot.ready(boot):boot(hot?.data??{});
+}
+</script>
+</body>
+</html>
