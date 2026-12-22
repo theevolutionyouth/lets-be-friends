@@ -16,6 +16,10 @@ The live version runs as a Claude artifact, which provides shared saving: every 
 
 Opened anywhere else (for example straight from this repo or another web host), the app still works, but each device saves its own boards and photos in the browser, with no shared player list.
 
+## Questions and challenges
+
+Heads moves 2 and shows a question; tails moves 1 and shows a challenge. Each square a player can stop on gets its own question and challenge, cycling through the lists; squares at a snake's head or a ladder's foot are skipped because nobody stays there. Reaching 25 ends the game. The app's About tab explains the campaign.
+
 ## Board rules
 
 - Ladders: 4 → 6, 10 → 11, 13 → 22
