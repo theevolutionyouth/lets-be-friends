@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Let's be friends board</title>
-<meta name="claude:search" content="A snakes and ladders web app for a friendship campaign. Players type their name to open their own board, then tap plus one or minus one to move the avatar across a colourful 25-square board with ladders and snakes. Each landing asks for a group photo and the names and contacts of new friends, building a journal and a recap image of the whole board to save.">
+<meta name="claude:search" content="A snakes and ladders web app for a friendship campaign. Players type their name to open their own board, then flip a real coin and tap heads to move two squares or tails to move one across a colourful 25-square board with ladders and snakes. Each landing asks for a group photo and the names and contacts of new friends, building a journal and a recap image of the whole board to save.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -68,12 +68,18 @@ label{font-weight:500}
 @keyframes hop{50%{transform:translateY(-24%)}}
 .tok.slide{transition:left .9s cubic-bezier(.5,0,.3,1),top .9s cubic-bezier(.5,0,.3,1)}
 @media(prefers-reduced-motion:reduce){.tok,.tok.slide{transition:none}.tok.hop img,.wbox .ava{animation:none}}
-.pad{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:22px}
-.pad button{min-height:72px;min-width:96px;font-size:30px;border-width:3px;border-radius:20px}
-.pad .plus{background:var(--red);color:#141414;border-color:#141414}
-.pad .plus:hover{background:var(--gold)}
-.pad .mid{text-align:center}
+.pad{display:grid;gap:12px;margin-top:22px}
+.pad .mid{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
 .pad .sq{font-size:34px;font-weight:800;line-height:1}
+.pad .bar{margin-top:0}
+.flips{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.flip{min-height:84px;border-width:3px;border-radius:20px;font-size:20px;color:#141414;border-color:#141414;gap:10px}
+.flip b{width:44px;height:44px;flex:none;border-radius:50%;border:3px solid #141414;display:grid;place-items:center;font:400 26px/1 'Caveat Brush',cursive;background:#fffbd0}
+.flip span{font-size:28px;font-weight:800}
+.flip.t{background:var(--teal)}.flip.h{background:var(--gold)}
+.flip:hover{filter:brightness(1.08)}.flip.t:hover{background:var(--teal)}.flip.h:hover{background:var(--gold)}
+@media(max-width:420px){.flip{flex-direction:column;gap:4px;font-size:17px}}
+.back{justify-self:center}
 .bar{height:12px;border:2.5px solid var(--line);border-radius:99px;overflow:hidden;background:var(--bg);margin-top:8px}
 .bar i{display:block;height:100%;background:var(--teal);transition:width .4s}
 .tally{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -147,7 +153,7 @@ dialog form{padding:20px}
   <header class="top">
     <div>
       <h1><i>snakes</i> + ladders</h1>
-      <p class="hi">Hi <b id="hiName"></b> — tap +1 each time you move.</p>
+      <p class="hi">Hi <b id="hiName"></b> — flip the coin, then tap what you got.</p>
     </div>
     <div class="row">
       <button type="button" id="openSet">Settings</button>
@@ -162,9 +168,12 @@ dialog form{padding:20px}
         <div class="tok" id="tok"><img id="tokImg" src="avatar.png" alt=""><br><span id="tokName"></span></div>
       </div>
       <div class="pad">
-        <button type="button" id="minus" aria-label="Move back one square">−1</button>
-        <div class="mid"><div class="sq" id="sq">1</div><div class="muted" id="sqLbl">of 25</div><div class="bar"><i id="barFill" style="width:0%"></i></div></div>
-        <button type="button" class="plus" id="plus" aria-label="Move forward one square">+1</button>
+        <div class="mid"><div class="sq" id="sq">1</div><div class="bar"><i id="barFill" style="width:0%"></i></div><div class="muted" id="sqLbl">of 25</div></div>
+        <div class="flips" role="group" aria-label="Coin result">
+          <button type="button" class="flip t" id="tails"><b>T</b>Tails <span>+1</span></button>
+          <button type="button" class="flip h" id="heads"><b>H</b>Heads <span>+2</span></button>
+        </div>
+        <button type="button" class="lite back" id="minus">Oops, go back 1 square</button>
       </div>
       <div class="done" id="done" hidden><p>Woohoo!</p><button type="button" id="recapBtn">See your recap!</button></div>
     </section>
@@ -304,13 +313,13 @@ function render(){if(!me)return;
  if(!busy)placeTok(p);
  $('hiName').textContent=me.name;$('tokName').textContent=me.name;
  $('sq').textContent=p;$('sqLbl').textContent=fin?'finished!':'of 25';$('barFill').style.width=(p-1)/(LAST-1)*100+'%';
- $('plus').disabled=fin||busy;$('minus').disabled=p<=1||busy;$('done').hidden=!fin;
+ $('heads').disabled=$('tails').disabled=fin||busy;$('minus').disabled=p<=1||busy;$('done').hidden=!fin;
  $('marks').innerHTML=marksSVG();
  const photos=E.filter(e=>e.photo).length;
  $('tally').innerHTML=[[friendsMet(),'friends met'],[photos,'photos'],[P.ups,'ladders'],[P.downs,'snakes']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
  renderJournal()}
 function renderJournal(){const ol=$('entries');
- if(!E.length){ol.innerHTML='<li class="empty">Tap +1 to move. Every square you land, take a photo.</li>';return}
+ if(!E.length){ol.innerHTML='<li class="empty">Flip the coin and tap Heads (+2) or Tails (+1) to move. Every square you land, take a photo.</li>';return}
  ol.innerHTML=[...E].reverse().map(e=>`<li class="entry"><div class="pic" style="background:${tone(e.square)}" data-photo="${esc(e.photo||'')}">${esc(e.square)}</div><div>
   <div class="meta"><b>Square ${esc(e.square)}</b><span>${esc(fmtDate(e.date))}</span></div>
   ${(e.friends||[]).length?`<div class="fr">${e.friends.map(f=>`<span>${esc(f.n)}${f.c?` <i>${esc(f.c)}</i>`:''}</span>`).join('')}</div>`:''}
@@ -324,18 +333,18 @@ function hop(){const t=$('tok');t.classList.remove('hop');void t.offsetWidth;t.c
 async function move(d){
  if(busy||!me)return;const from=P.pos;
  if(d>0&&from>=LAST||d<0&&from<=1)return;
- const land=from+d,j=d>0?jumps()[land]:null,to=j||land,prevP={...P};
+ const land=Math.min(LAST,from+d),j=d>0?jumps()[land]:null,to=j||land,prevP={...P};
  P={...P,pos:to,moves:P.moves+1,ups:P.ups+(j&&j>land?1:0),downs:P.downs+(j&&j<land?1:0)};
  busy=true;render();
  let failed=false;const saving=savePlayer().catch(()=>{failed=true});
- hop();placeTok(land);await sleep(320);
+ for(let n=from+Math.sign(d);d>0?n<=land:n>=land;n+=Math.sign(d)){hop();placeTok(n);await sleep(320)}
  if(j){toast(j>land?`Ladder! Up to ${j}`:`Oh no, a snake! Down to ${j}`);await sleep(350);const t=$('tok');t.classList.add('slide');placeTok(j);await sleep(950);t.classList.remove('slide')}
  await saving;busy=false;
  if(failed){P=prevP;render();toast('Could not save the move — try again');return}
  render();
  if(d>0)openMem(null,to,j?(j>land?'up':'down'):null)}
-$('plus').onclick=()=>move(1);$('minus').onclick=()=>move(-1);
-addEventListener('keydown',e=>{if($('game').hidden||document.querySelector('dialog[open]')||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight'||e.key==='+')move(1);if(e.key==='ArrowLeft'||e.key==='-')move(-1)});
+$('tails').onclick=()=>move(1);$('heads').onclick=()=>move(2);$('minus').onclick=()=>move(-1);
+addEventListener('keydown',e=>{if($('game').hidden||document.querySelector('dialog[open]')||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='t'||e.key==='T')move(1);if(e.key==='h'||e.key==='H')move(2);if(e.key==='ArrowLeft'||e.key==='-')move(-1)});
 
 /* ---------- memory prompt ---------- */
 function friendRows(){$('friends').innerHTML=mem.friends.map((f,i)=>`<div class="friend"><input id="fn${i}" data-i="${i}" data-k="n" placeholder="Name" aria-label="Name ${i+1}" value="${esc(f.n)}"><input id="fc${i}" data-i="${i}" data-k="c" placeholder="Contact" aria-label="Contact ${i+1}" value="${esc(f.c)}"><button type="button" data-rm="${i}" aria-label="Remove person ${i+1}">✕</button></div>`).join('')}

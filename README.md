@@ -1,6 +1,6 @@
 # Let's be friends — snakes + ladders
 
-A small web app for the "Let's be friends" campaign. Each player types their name to open their own board, taps **+1** / **−1** to move the avatar across a 25-square snakes and ladders board, and on every square they land on can add a group pic plus the names and contacts of the people they met. At the end it builds a recap image of the board and every photo.
+A small web app for the "Let's be friends" campaign. Each player types their name to open their own board, flips a real coin and taps **Heads (+2)** or **Tails (+1)** to move the avatar across a 25-square snakes and ladders board, and on every square they land on can add a group pic plus the names and contacts of the people they met. At the end it builds a recap image of the board and every photo.
 
 ## Files
 
