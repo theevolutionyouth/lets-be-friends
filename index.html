@@ -304,8 +304,8 @@ dialog form{padding:20px}
     <div class="acts"><button type="button" class="go" id="setSave">Save</button><button type="button" id="setDef">Use the original lists</button></div>
     <hr style="border:0;border-top:2px dashed var(--line);margin:18px 0">
     <h2 style="font-size:18px">Back to square 1</h2>
-    <p class="muted">Moves your avatar back to the start. Your journal stays.</p>
-    <div class="row"><button type="button" id="reset">Restart my board…</button><button type="button" id="resetYes" class="warn" hidden>Yes, back to square 1</button></div>
+    <p class="muted">Saves this board and its recap to Finished boards, then starts you again on square 1 with an empty journal.</p>
+    <div class="row"><button type="button" id="reset">Restart my board…</button><button type="button" id="resetYes" class="warn" hidden>Yes, save and start again</button></div>
   </form>
 </dialog>
 
@@ -364,8 +364,8 @@ const LS='lbf-board-v2';
 const lsAll=()=>{try{return JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){return{}}};
 const lsPut=o=>{try{localStorage.setItem(LS,JSON.stringify(o))}catch(e){}};
 let idb=null;
-function idbOpen(){return idb||(idb=new Promise((res,rej)=>{try{const r=indexedDB.open('lbf-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}))}
-async function idbPut(id,b){const d=await idbOpen();return new Promise((res,rej)=>{const t=d.transaction('p','readwrite');t.objectStore('p').put(b,id);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+function idbOpen(){return idb||(idb=new Promise((res,rej)=>{const to=setTimeout(()=>{idb=null;rej(new Error('timeout'))},5000);try{const r=indexedDB.open('lbf-photos',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('p'))r.result.createObjectStore('p')};r.onsuccess=()=>{clearTimeout(to);const d=r.result;d.onversionchange=()=>{d.close();idb=null};res(d)};r.onerror=()=>{clearTimeout(to);idb=null;rej(r.error)};r.onblocked=()=>{}}catch(e){clearTimeout(to);idb=null;rej(e)}}))}
+async function idbPut(id,b){const d=await idbOpen();return new Promise((res,rej)=>{const to=setTimeout(()=>rej(new Error('timeout')),8000);try{const t=d.transaction('p','readwrite');t.objectStore('p').put(b,id);t.oncomplete=()=>{clearTimeout(to);res()};t.onerror=t.onabort=()=>{clearTimeout(to);rej(t.error)}}catch(e){clearTimeout(to);idb=null;rej(e)}})}
 async function idbGet(id){const d=await idbOpen();return new Promise(res=>{const r=d.transaction('p').objectStore('p').get(id);r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(null)})}
 const urlCache={};
 async function photoSrc(p){if(!p)return null;if(p.startsWith('local:')){if(urlCache[p])return urlCache[p];const b=await idbGet(p);return b?(urlCache[p]=URL.createObjectURL(b)):null}return '/_blob/'+p}
@@ -468,10 +468,10 @@ function confetti(){const cv=$('confetti');if(matchMedia('(prefers-reduced-motio
    if(p.round){x.beginPath();x.arc(0,0,p.w/2.5,0,7);x.fill()}else x.fillRect(-p.w/2,-p.h/2,p.w,Math.max(2,p.h*Math.abs(Math.cos(p.r*2))))
    x.restore()});
   if(t-t0<6000)requestAnimationFrame(f);else x.clearRect(0,0,W,H)})(t0)}
-function celebrate(coin){winCoin=coin;
+function celebrate(coin){winCoin=coin;archive(null,false,true);
  $('winAva').src=$('tokImg').src;$('winSub').textContent=`${me.name}, you made it to square 25!`;
  $('winStats').innerHTML=[[friendsMet(),'friends'],[E.filter(e=>e.photo).length,'photos'],[P.ups,'ladders'],[P.downs,'snakes']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
- $('winMem').textContent='Last question + challenge';$('winDlg').showModal();confetti();try{navigator.vibrate&&navigator.vibrate([80,60,80,60,160])}catch(e){}}
+ $('winMem').textContent='Do your last challenge';$('winDlg').showModal();confetti();try{navigator.vibrate&&navigator.vibrate([80,60,80,60,160])}catch(e){}}
 $('winMem').onclick=()=>{confRun++;$('winDlg').close();openMem(null,LAST,null,winCoin)};
 $('winRecap').onclick=()=>{confRun++;$('winDlg').close();openRecap(true)};
 $('winDlg').addEventListener('cancel',()=>{confRun++;archive()});
@@ -485,13 +485,13 @@ $('mNote').oninput=e=>mem.note=e.target.value;
 function setPrev(u){memURL=u;$('mPrev').hidden=!u;if(u)$('mPrev').src=u;$('mClear').hidden=!u}
 async function openMem(id,square,jump,coin){
  const e=id?E.find(x=>x.id===id):null;
- const fin=!e&&square>=LAST,a=e?(e.act?{coin:e.coin,text:e.act}:null):activity(square,fin?'H':coin),a2=e?(e.act2||null):fin?activity(LAST,'T')?.text||null:null;
+ const fin=!e&&square>=LAST,a=e?(e.act?{coin:e.coin,text:e.act}:null):activity(square,fin?'T':coin),a2=e?(e.act2||null):null;
  mem={act:a,act2:a2,id:e?.id||null,square:e?.square||square,friends:e?.friends?.length?e.friends.map(f=>({...f})):[{n:'',c:''}],note:e?.note||'',photo:e?.photo||null};
  memBlob=null;memWait=null;setPrev(e?.photo?await photoSrc(e.photo):null);
  $('memNum').textContent=mem.square;$('memNum').style.background=tone(mem.square);
  $('memTitle').textContent=e?'Edit memory':jump==='up'?'Ladder climbed!':jump==='down'?'Snake slide!':mem.square>=LAST?'Finish line!':'Nice move!';
  $('memSub').textContent=e?`Square ${mem.square} · ${fmtDate(e.date)}`:`You're on square ${mem.square}. Take a group pic and exchange contacts!`;
- $('memAct').hidden=!a;if(a){$('memAct').className='actbox '+a.coin;$('memActT').textContent=a.coin==='H'?'Heads · Answer a question!':'Tails · Complete a challenge!';$('memActX').textContent=a.text}
+ $('memAct').hidden=!a;if(a){$('memAct').className='actbox '+a.coin;$('memActT').textContent=mem.square>=LAST?'Finish line · Complete a challenge!':a.coin==='H'?'Heads · Answer a question!':'Tails · Complete a challenge!';$('memActX').textContent=a.text}
  $('memAct2').hidden=!a2;$('memAct2X').textContent=a2||'';
  $('mNote').value=mem.note;$('mMsg').textContent='';friendRows();$('memDlg').returnValue='';$('memDlg').showModal()}
 $('mPhoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('mMsg').textContent='Preparing photo…';memWait=prep(f);try{memBlob=await memWait;setPrev(URL.createObjectURL(memBlob));$('mMsg').textContent=''}catch(err){$('mMsg').textContent='Could not read that photo.'}memWait=null};
@@ -502,10 +502,10 @@ $('mSave').onclick=async()=>{
  $('mSave').disabled=true;$('mMsg').textContent='Saving…';
  try{if(memWait)await memWait}catch(e){}
  let photo=mem.photo;
- try{if(memBlob)photo=await savePhoto(memBlob)}catch(e){$('mMsg').textContent='Photo could not be uploaded — saved without it.'}
+ let photoFail=false;try{if(memBlob)photo=await savePhoto(memBlob)}catch(e){photoFail=true}
  const old=mem.id?E.find(x=>x.id===mem.id):null;
  const entry={id:mem.id||'e'+Date.now().toString(36),t:old?.t||Date.now(),date:old?.date||today(),square:mem.square,photo:photo||null,friends,note:mem.note.trim(),coin:mem.act?.coin||null,act:mem.act?.text||null,act2:mem.act2||null};
- try{await putEntry(entry);$('memDlg').close('saved');render();toast(friends.length?`Saved — ${friends.length} new friend${friends.length>1?'s':''}!`:'Memory saved')}
+ try{await putEntry(entry);$('memDlg').close('saved');render();toast(photoFail?'Saved, but the photo could not be stored — try adding it again with Edit':friends.length?`Saved — ${friends.length} new friend${friends.length>1?'s':''}!`:'Memory saved')}
  catch(e){$('mMsg').textContent='Could not save. Check the connection and try again.'}
  $('mSave').disabled=false};
 $('memDlg').addEventListener('close',()=>{if(!mem.id&&P.pos>=LAST&&mem.square>=LAST)setTimeout(()=>openRecap(true),400)});
@@ -525,7 +525,11 @@ $('setSave').onclick=()=>{const ln=v=>v.split('\n').map(x=>x.trim()).filter(Bool
 let defArm=0;$('setDef').onclick=()=>{if(!defArm){defArm=setTimeout(()=>{defArm=0;$('setDef').textContent='Use the original lists'},4000);$('setDef').textContent='Tap again: your edits will be lost';return}clearTimeout(defArm);defArm=0;$('setDef').textContent='Use the original lists';saveLists(null,null,'Back to the original lists')};
 const cnt=()=>{const n=v=>v.split('\n').filter(x=>x.trim()).length;$('sQn').textContent=`(${n($('sQ').value)})`;$('sCn').textContent=`(${n($('sC').value)})`};$('sQ').oninput=cnt;$('sC').oninput=cnt;
 $('reset').onclick=()=>{$('resetYes').hidden=false};
-$('resetYes').onclick=async()=>{P={...P,pos:1,ups:0,downs:0,moves:0,hist:[],board:null};try{await savePlayer()}catch(e){}$('setDlg').close();render();toast('Back to square 1')};
+$('resetYes').onclick=async()=>{if(!me||busy)return;const btn=$('resetYes');btn.disabled=true;btn.textContent='Saving your board…';
+ const had=P.moves>0||E.length>0;
+ if(had&&!(await archive(null,true,true))){btn.disabled=false;btn.textContent='Yes, save and start again';toast('Could not save the board — nothing was cleared');return}
+ busy=true;try{for(const e of [...E])await dropEntry(e.id);P={...P,pos:1,ups:0,downs:0,moves:0,hist:[],board:null};await savePlayer()}catch(e){}
+ busy=false;btn.disabled=false;btn.textContent='Yes, save and start again';$('setDlg').close();render();toast(had?'Board saved to Finished boards — fresh start!':'Back to square 1')};
 
 /* ---------- recap image ---------- */
 const loadImg=src=>new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src});
@@ -534,10 +538,18 @@ let recapBlob=null;
 async function buildRecap(){
  await document.fonts.ready;
  const W=1080,pad=60,cols=3,gap=24,tw=(W-pad*2-gap*(cols-1))/cols,bw=W-pad*2,bh=bw*947/860;
- const mx=document.createElement('canvas').getContext('2d');mx.font="400 24px Rubik";
- const wrapL=(t,w)=>{const out=[];let line='';for(const wd of String(t).split(/\s+/)){const tt=line?line+' '+wd:wd;if(mx.measureText(tt).width>w&&line){out.push(line);line=wd}else line=tt}if(line)out.push(line);return out};
- const TX=E.map(e=>{const fr=(e.friends||[]).filter(f=>f.n||f.c);const L=[];fr.forEach(f=>{wrapL(f.n||'',tw).forEach(l=>L.push({t:l,b:1}));if(f.c)wrapL(f.c,tw).forEach(l=>L.push({t:l}))});if(e.note){const nl=wrapL(e.note,tw).slice(0,3);nl.forEach((l,k)=>L.push({t:k===2&&wrapL(e.note,tw).length>3?l+'…':l,i:1}))}return L});
- const RH=[];for(let r=0;r*cols<E.length;r++){let m=0;for(let i=r*cols;i<Math.min(E.length,r*cols+cols);i++)m=Math.max(m,TX[i].length);RH.push(tw+48+m*30+14)}
+ const mx=document.createElement('canvas').getContext('2d');
+ const ST={date:["700 24px Rubik",'#141414',32],lab:["700 15px Rubik",'#5b5640',24],name:["700 23px Rubik",'#141414',28],con:["400 20px Rubik",'#2c7a62',26],act:["400 20px Rubik",'#3a3728',25],note:["italic 400 20px Rubik",'#3a3728',25],gap:["",'',10]};
+ const wrapL=(t,w,f)=>{mx.font=f;const out=[];let line='';for(const wd of String(t).split(/\s+/)){const tt=line?line+' '+wd:wd;if(mx.measureText(tt).width>w&&line){out.push(line);line=wd}else line=tt}if(line)out.push(line);return out};
+ const clip=(t,s,max)=>{const l=wrapL(t,tw,ST[s][0]);if(l.length>max){l.length=max;l[max-1]+='…'}return l.map(x=>({t:x,s}))};
+ const TX=E.map(e=>{const L=[{t:fmtDate(e.date),s:'date'}];const fr=(e.friends||[]).filter(f=>f.n||f.c);
+  if(fr.length){L.push({t:fr.length>1?'NEW FRIENDS':'NEW FRIEND',s:'lab'});fr.forEach(f=>{if(f.n)L.push(...clip(f.n,'name',2));if(f.c)L.push(...clip('Contact: '+f.c,'con',2))})}
+  const acts=[];if(e.act)acts.push([e.coin==='H'?'QUESTION':'CHALLENGE',e.act,e.coin==='H'?'#9a6b00':'#2c7a62']);if(e.act2)acts.push(['CHALLENGE',e.act2,'#2c7a62']);
+  acts.forEach(([lb,tx,c])=>{L.push({s:'gap'},{t:lb,s:'lab',c},...clip(tx,'act',3))});
+  if(e.note)L.push({s:'gap'},{t:'NOTES',s:'lab'},...clip(e.note,'note',3));
+  return L});
+ const th=L=>L.reduce((a,l)=>a+ST[l.s][2],0);
+ const RH=[];for(let r=0;r*cols<E.length;r++){let m=0;for(let i=r*cols;i<Math.min(E.length,r*cols+cols);i++)m=Math.max(m,th(TX[i]));RH.push(tw+14+m+10)}
  const H=Math.round(250+bh+150+RH.reduce((a,b)=>a+b+gap,0)+90);
  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
  x.fillStyle='#fffbd0';x.fillRect(0,0,W,H);x.fillStyle='#141414';
@@ -557,11 +569,11 @@ async function buildRecap(){
   x.fillStyle=tone(e.square);x.fillRect(cx,cy,tw,tw);
   const u=await photoSrc(e.photo),im=u?await loadImg(u):null;
   if(im){const s=Math.min(im.width,im.height);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,cx,cy,tw,tw)}
-  else{x.fillStyle='#141414';x.font="800 72px Rubik";x.textAlign='center';x.fillText(e.square,cx+tw/2,cy+tw/2+26)}
+  else{x.fillStyle='rgba(20,20,20,.55)';x.font="500 22px Rubik";x.textAlign='center';x.fillText('No photo',cx+tw/2,cy+tw/2+8)}
   x.strokeStyle='#141414';x.lineWidth=3;x.strokeRect(cx,cy,tw,tw);
-  x.fillStyle='#fffbd0';x.beginPath();x.arc(cx+30,cy+30,22,0,7);x.fill();x.stroke();x.fillStyle='#141414';x.font="800 22px Rubik";x.textAlign='center';x.fillText(e.square,cx+30,cy+38);
-  x.textAlign='left';x.font="700 24px Rubik";x.fillText(`Square ${e.square} · ${fmtDate(e.date)}`,cx,cy+tw+32);
-  TX[i].forEach((l,k)=>{x.font=l.b?"700 24px Rubik":l.i?"italic 400 22px Rubik":"400 24px Rubik";x.fillStyle=l.b?'#141414':'#3a3728';x.fillText(l.t,cx,cy+tw+60+k*30)})}
+  x.textAlign='left';let ty=cy+tw+14;
+  TX[i].forEach(l=>{const[f,c,h]=ST[l.s];ty+=h;if(l.s==='gap')return;x.font=f;x.fillStyle=l.c||c;
+   if(l.s==='lab'){x.save();if('letterSpacing' in x)x.letterSpacing='1.5px';x.fillText(l.t,cx,ty-4);x.restore()}else x.fillText(l.t,cx,ty-6)})}
  x.textAlign='center';x.fillStyle='#141414';x.font="400 22px Rubik";x.fillText('+ E V O Y T H',W/2,H-36);
  return new Promise(r=>c.toBlob(r,'image/jpeg',.9))}
 async function openRecap(auto){if($('recapDlg').open)return;if(auto!==true)auto=false;$('recapTitle').textContent='Your recap';
@@ -573,17 +585,19 @@ $('recapSave').onclick=async()=>{if(!downloads||!recapBlob)return;try{await down
 
 /* ---------- finished boards ---------- */
 let BOARDS=[],bDelArm=null;
-async function archive(blob){if(!me||P.pos<LAST)return;
+let archQ=Promise.resolve();
+function archive(blob,any,quiet){const run=archQ.then(()=>archiveNow(blob,any,quiet));archQ=run.catch(()=>{});return run}
+async function archiveNow(blob,any,quiet){if(!me||(!any&&P.pos<LAST))return false;
  try{blob=blob||await buildRecap();const img=await savePhoto(blob),id=P.board||('b'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
-  const b={id,name:me.name,key:me.key,img,done:Date.now(),date:today(),friends:friendsMet(),photos:E.filter(e=>e.photo).length,ups:P.ups,downs:P.downs};
+  const b={id,name:me.name,key:me.key,img,done:Date.now(),date:today(),pos:P.pos,friends:friendsMet(),photos:E.filter(e=>e.photo).length,ups:P.ups,downs:P.downs};
   if(remote)await db.doc('boards/'+id).set(b);else{const o=lsAll();o.boards=o.boards||{};o.boards[id]=b;lsPut(o);BOARDS=Object.values(o.boards)}
   if(P.board!==id){P={...P,board:id};await savePlayer()}
-  if(!$('boards').hidden)renderBoards();toast('Board saved to Finished boards')}
- catch(e){toast('Could not save to Finished boards')}}
+  if(!$('boards').hidden)renderBoards();if(!quiet)toast('Board saved to Finished boards');return true}
+ catch(e){if(!quiet)toast('Could not save to Finished boards');return false}}
 function renderBoards(){const l=[...BOARDS].sort((a,b)=>b.done-a.done);
  $('boardsMsg').textContent=l.length?`${l.length} finished board${l.length>1?'s':''}. Each one is saved here automatically when it reaches square 25.`:'No finished boards yet. Each board that reaches square 25 is saved here automatically with its recap.';
  $('bgrid').innerHTML=l.map(b=>`<li class="bcard"><button type="button" class="bimg" data-view="${esc(b.id)}" aria-label="Open ${esc(b.name)}'s recap"><img data-img="${esc(b.img)}" alt=""></button>
-  <h3>${esc(b.name)}</h3><p>Finished ${esc(fmtDate(b.date))} · ${esc(b.friends)} friend${b.friends==1?'':'s'} · ${esc(b.photos)} photo${b.photos==1?'':'s'}</p>
+  <h3>${esc(b.name)}</h3><p>${b.pos&&b.pos<LAST?`Stopped on square ${esc(b.pos)}`:'Finished'} ${esc(fmtDate(b.date))} · ${esc(b.friends)} friend${b.friends==1?'':'s'} · ${esc(b.photos)} photo${b.photos==1?'':'s'}</p>
   <div class="row"><button type="button" class="go" data-save="${esc(b.id)}">Save</button><button type="button" data-bdel="${esc(b.id)}">${bDelArm===b.id?'Tap again to delete':'Delete'}</button></div></li>`).join('');
  $('bgrid').querySelectorAll('img[data-img]').forEach(async im=>{const u=await photoSrc(im.dataset.img);if(u)im.src=u})}
 async function boardBlob(b){const u=await photoSrc(b.img);if(!u)throw 0;return (await fetch(u)).blob()}
