@@ -1,0 +1,12 @@
+{
+  "name": "Let's be friends",
+  "short_name": "Let's be friends",
+  "start_url": "./",
+  "display": "browser",
+  "background_color": "#fffbd0",
+  "theme_color": "#fffbd0",
+  "icons": [
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

@@ -7,6 +7,7 @@ A small web app for the "Let's be friends" campaign. Each player types their nam
 | File | What it is |
 | --- | --- |
 | `index.html` | The whole app: layout, styles and script |
+| `apple-touch-icon.png`, `icon-512.png`, `manifest.webmanifest` | The home-screen icon (the avatar on the board's four colours) and app name |
 | `board.jpg` | The board art (squares 1–25 with the snakes and ladders, made in Canva) |
 | `avatar.png` | The avatar that moves on the board |
 
