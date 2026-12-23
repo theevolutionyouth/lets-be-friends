@@ -60,7 +60,7 @@ label{font-weight:500}
 .board{position:relative;aspect-ratio:860/947;border:3px solid #141414;border-radius:6px;overflow:hidden;background:#fffbd0;box-shadow:8px 8px 0 var(--ink)}
 .board img.art{position:absolute;inset:0;width:100%;height:100%;display:block}
 .board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.tok{position:absolute;width:11%;transform:translate(-50%,-56%);transition:left .24s ease,top .24s ease;z-index:3;text-align:center;pointer-events:none}
+.tok{position:absolute;width:8%;transform:translate(-50%,-52%);transition:left .24s ease,top .24s ease;z-index:3;text-align:center;pointer-events:none}
 .tok img{width:100%;display:block;filter:drop-shadow(0 4px 0 rgba(0,0,0,.25))}
 .tok span{display:inline-block;margin-top:-2px;font-weight:700;font-size:clamp(11px,1.5vw,14px);background:#fffbd0;color:#141414;border:2px solid #141414;border-radius:99px;padding:0 8px;white-space:nowrap;max-width:220%;overflow:hidden;text-overflow:ellipsis}
 .tok.r span{transform:translateX(-38%)}.tok.l span{transform:translateX(38%)}
@@ -125,7 +125,7 @@ dialog form{padding:20px}
 .acts .go{flex:1 1 200px}
 #recapDlg{width:min(760px,calc(100vw - 24px))}
 #recapImg{width:100%;border-radius:12px;border:2px solid var(--line);display:block;margin:10px 0}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-weight:700;padding:12px 20px;border-radius:99px;z-index:50;opacity:0;transition:opacity .25s;pointer-events:none;max-width:calc(100vw - 32px);text-align:center}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-weight:700;padding:12px 20px;border-radius:99px;z-index:50;opacity:0;transition:opacity .25s;pointer-events:none;max-width:calc(100vw - 32px);text-align:center}
 .toast.on{opacity:1}
 .warn{color:var(--red)}
 .intro{margin-top:24px;text-align:start;background:var(--card);border:2.5px solid var(--line);border-radius:20px;padding:18px 20px}
@@ -137,7 +137,33 @@ dialog form{padding:20px}
 .cn b{width:40px;height:40px;flex:none;border-radius:50%;border:3px solid #141414;display:grid;place-items:center;font:400 24px/1 'Caveat Brush',cursive;background:#fffbd0}
 @media(max-width:420px){.coins2{grid-template-columns:minmax(0,1fr)}}
 .tabs{max-width:1240px;margin:0 auto 18px;padding:0 max(16px,4vw);display:flex;gap:8px}
-.tabs button{border-radius:99px}.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.tabs{flex-wrap:wrap}.tabs button{border-radius:99px}
+.bwrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw) 40px}
+.bgrid{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+.bcard{border:3px solid var(--line);border-radius:20px;background:var(--card);padding:12px;display:grid;gap:8px;align-content:start}
+.bcard .bimg{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;border-radius:12px;border:2px solid var(--line);background:var(--gold);padding:0;cursor:zoom-in}
+.bcard .bimg img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;border-radius:10px}
+.bcard h3{margin:0;font-size:19px}.bcard p{margin:0;color:var(--mute);font-size:14px}
+.bcard .row{display:flex;gap:8px;flex-wrap:wrap}.bcard .row button{flex:1 1 90px}.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+/* finish party */
+#winDlg{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0;background:transparent;display:none;place-items:center;overflow:hidden}
+#winDlg[open]{display:grid}
+#winDlg::backdrop{background:rgba(20,18,10,.72)}
+#confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.wcard{position:relative;width:min(440px,calc(100vw - 32px));background:var(--gold);color:#141414;border:4px solid #141414;border-radius:28px;box-shadow:10px 10px 0 #141414;padding:22px 20px 20px;text-align:center;animation:pop .6s cubic-bezier(.2,1.6,.4,1) both}
+.wcard img{width:120px;display:block;margin:-80px auto 4px;filter:drop-shadow(0 6px 0 rgba(0,0,0,.25));animation:jump .7s ease-in-out infinite alternate}
+.wcard h2{margin:0;font:400 clamp(64px,18vw,96px)/.9 'Caveat Brush',cursive;letter-spacing:1px;animation:wig 1.2s ease-in-out infinite}
+.wcard h2 span{display:inline-block}
+.wcard .wsub{margin:8px 0 14px;font-size:19px;font-weight:700}
+.wstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.wstats div{background:#fffbd0;border:3px solid #141414;border-radius:14px;padding:8px 2px}
+.wstats b{display:block;font-size:26px;font-weight:800;line-height:1.1}.wstats span{font-size:12px;font-weight:700}
+.wcard .acts button{border-color:#141414}.wcard .go{background:#141414;color:#fffbd0}
+@keyframes pop{0%{transform:scale(.3) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes jump{to{transform:translateY(-14px) rotate(4deg)}}
+@keyframes wig{0%,100%{transform:rotate(-3deg) scale(1)}50%{transform:rotate(3deg) scale(1.06)}}
+.done{animation:wig 1.6s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.wcard,.wcard img,.wcard h2,.done{animation:none}}
 #about{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw) 40px}
 #about .intro{margin-top:0}
 .actbox{border:3px solid #141414;border-radius:18px;padding:14px 16px;margin-bottom:14px;color:#141414}
@@ -172,7 +198,7 @@ dialog form{padding:20px}
         <div class="cn h"><b>H</b><div><strong>Heads</strong> · move 2<br>Answer a question!</div></div>
         <div class="cn t"><b>T</b><div><strong>Tails</strong> · move 1<br>Complete a challenge!</div></div>
       </div>
-      <p class="muted">Reach square 25 and the game ends.</p>
+      <p class="muted">Land at the foot of a ladder to climb up; land on a snake's head and slide down. Reach square 25 and the game ends.</p>
     </div>
     <div class="who" id="who" hidden>
       <h2>Already playing</h2>
@@ -189,17 +215,21 @@ dialog form{padding:20px}
     </div>
     <div class="row">
       <button type="button" id="openSet">Settings</button>
-      <button type="button" id="switch">Switch player</button>
+      <button type="button" id="switch">Homepage</button>
     </div>
   </header>
-  <nav class="tabs" role="tablist"><button type="button" role="tab" id="tabPlay" aria-selected="true">Play</button><button type="button" role="tab" id="tabAbout" aria-selected="false">About Let's Be Friends</button></nav>
+  <nav class="tabs" role="tablist"><button type="button" role="tab" id="tabPlay" aria-selected="true">Play</button><button type="button" role="tab" id="tabBoards" aria-selected="false">Finished boards</button><button type="button" role="tab" id="tabAbout" aria-selected="false">About Let's Be Friends</button></nav>
+  <section id="boards" class="bwrap" hidden>
+    <p class="muted" id="boardsMsg">Every board that reaches square 25 is saved here with its recap.</p>
+    <ul class="bgrid" id="bgrid"></ul>
+  </section>
   <section id="about" hidden>
     <div id="aboutIntro"></div>
   </section>
   <main class="lay" id="play">
     <section class="boardcol" aria-label="Board">
       <div class="board" id="board">
-        <img class="art" src="board.jpg" alt="Snakes and ladders board, squares 1 to 25">
+        <img class="art" src="board.jpg?v=4" alt="Snakes and ladders board, squares 1 to 25">
         <svg id="marks" viewBox="0 0 860 947" aria-hidden="true"></svg>
         <div class="tok" id="tok"><img id="tokImg" src="avatar.png" alt=""><br><span id="tokName"></span></div>
       </div>
@@ -209,9 +239,9 @@ dialog form{padding:20px}
           <button type="button" class="flip t" id="tails"><b>T</b>Tails <span>+1</span></button>
           <button type="button" class="flip h" id="heads"><b>H</b>Heads <span>+2</span></button>
         </div>
-        <button type="button" class="lite back" id="minus">Oops, go back 1 square</button>
+        <button type="button" class="lite back" id="minus">Oops, undo last move</button>
       </div>
-      <div class="done" id="done" hidden><p>Woohoo!</p><button type="button" id="recapBtn">See your recap!</button></div>
+      <div class="done" id="done" hidden><p>Woohoo! You made it! 🎉</p><button type="button" id="recapBtn">See your recap!</button></div>
     </section>
     <section>
       <div class="tally" id="tally"></div>
@@ -223,11 +253,23 @@ dialog form{padding:20px}
   </main>
 </div>
 
+<dialog id="winDlg" aria-labelledby="winH">
+  <canvas id="confetti" aria-hidden="true"></canvas>
+  <div class="wcard">
+    <img id="winAva" src="avatar.png" alt="">
+    <h2 id="winH">Woohoo!</h2>
+    <p class="wsub" id="winSub">You made it to square 25!</p>
+    <div class="wstats" id="winStats"></div>
+    <div class="acts"><button type="button" class="go" id="winMem">Add your last memory</button><button type="button" id="winRecap">See your recap!</button></div>
+  </div>
+</dialog>
+
 <dialog id="memDlg">
   <form method="dialog" id="memForm">
-    <div class="dh"><h2 id="memTitle">Nice move!</h2><button value="cancel" aria-label="Close">Later</button></div>
+    <div class="dh"><h2 id="memTitle">Nice move!</h2><button value="cancel" aria-label="Close">✕</button></div>
     <div class="land"><div class="num" id="memNum">1</div><p id="memSub">Take a group pic and exchange contacts!</p></div>
     <div class="actbox" id="memAct" hidden><small id="memActT"></small><p id="memActX"></p></div>
+    <div class="actbox T" id="memAct2" hidden><small>Tails · Complete a challenge!</small><p id="memAct2X"></p></div>
     <div class="field">
       <span style="font-weight:500">Group pic</span>
       <div class="photo"><label class="btn" for="mPhoto">Take or add pic</label><input type="file" id="mPhoto" accept="image/*"><img id="mPrev" alt="Selected photo" hidden><button type="button" class="lite" id="mClear" hidden>Remove</button></div>
@@ -246,15 +288,11 @@ dialog form{padding:20px}
 <dialog id="setDlg">
   <form method="dialog">
     <div class="dh"><h2>Settings</h2><button value="cancel">Close</button></div>
-    <div id="jumpSet" hidden>
-    <div class="field"><label for="sLad">Ladders (from-to)</label><input id="sLad"></div>
-    <div class="field"><label for="sSnk">Snakes (from-to)</label><input id="sSnk"></div>
-    <div class="field"><label for="sQ">Heads questions, one per line</label><textarea id="sQ" rows="5"></textarea></div>
-    <div class="field"><label for="sC">Tails challenges, one per line</label><textarea id="sC" rows="5"></textarea></div>
-    <p class="muted">Only you, as the owner, can see and change these. They apply to every player.</p>
-    <div class="acts"><button type="button" class="go" id="setSave">Save</button></div>
+    <div class="field"><label for="sQ">Heads questions, one per line</label><textarea id="sQ" rows="6"></textarea></div>
+    <div class="field"><label for="sC">Tails challenges, one per line</label><textarea id="sC" rows="6"></textarea></div>
+    <p class="muted">These lists are yours: changing them only changes your own board.</p>
+    <div class="acts"><button type="button" class="go" id="setSave">Save</button><button type="button" id="setDef">Use the original lists</button></div>
     <hr style="border:0;border-top:2px dashed var(--line);margin:18px 0">
-    </div>
     <h2 style="font-size:18px">Back to square 1</h2>
     <p class="muted">Moves your avatar back to the start. Your journal stays.</p>
     <div class="row"><button type="button" id="reset">Restart my board…</button><button type="button" id="resetYes" class="warn" hidden>Yes, back to square 1</button></div>
@@ -263,11 +301,11 @@ dialog form{padding:20px}
 
 <dialog id="recapDlg">
   <form method="dialog">
-    <div class="dh"><h2>Your recap</h2><button value="cancel">Close</button></div>
+    <div class="dh"><h2 id="recapTitle">Your recap</h2><button value="cancel">Close</button></div>
     <p class="muted" id="recapMsg">Building the recap…</p>
     <img id="recapImg" alt="Recap of the board with every photo and friend" hidden>
     <div class="acts"><button type="button" class="go" id="recapSave">Save recap image</button></div>
-    <p class="muted">On a phone you can also press and hold the image to save it.</p>
+    <p class="muted" id="recapHint">On a phone you can also press and hold the image to save it.</p>
   </form>
 </dialog>
 
@@ -278,12 +316,13 @@ dialog form{padding:20px}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LAST=25,TONES=['#43aa8b','#f96e4f','#8fbd6e','#f6c657'];
-const DEFS={lad:'4-6, 10-11, 13-22',snk:'17-15, 12-7, 8-2',
+const DEFS={lad:'3-9, 11-18, 15-22',snk:'24-16, 13-7, 8-2',
  q:['If you could be in any game/movie/anime world for one day, which would you choose?','What\u2019s the funniest thing that happened to you in school recently?','If your CCA or hobby gave out medals, what medal would you win and why?','What\u2019s a food you could eat every day and not get sick of?','If you had a superpower just for this week, what would it be?'],
  c:['Win 3 rounds of scissors-paper-stone.','Recite the 7 times table (first 12 multiples) within 20s.','Both players say an alphabet at the same time. First player to form a word that starts and ends with those alphabets wins. Best of 3.','Do a secret handshake.','Both players text a friend who isn\u2019t present. First to get a reply wins.']};
 let S={...DEFS};
 let me=null;                       // {key,name}
-let P={pos:1,ups:0,downs:0,moves:0};
+let P={pos:1,ups:0,downs:0,moves:0,hist:[]};
+const fromDoc=d=>({pos:d.pos||1,ups:d.ups||0,downs:d.downs||0,moves:d.moves||0,board:d.board||null,q:Array.isArray(d.q)&&d.q.length?d.q:null,c:Array.isArray(d.c)&&d.c.length?d.c:null,hist:Array.isArray(d.hist)?d.hist.filter(h=>h&&h.pos):d.last&&d.last.pos?[d.last]:[]});
 let E=[];                          // entries of this player
 let ALL=[];                        // players list for welcome
 let owner=false,busy=false,db=null,assets=null,downloads=null,remote=false,unsubs=[];
@@ -291,14 +330,16 @@ let mem={id:null,square:1,friends:[{n:'',c:''}],note:'',photo:null},memBlob=null
 
 /* ---------- geometry ---------- */
 const cell=n=>{const i=n-1,r=Math.floor(i/5),c=r%2?4-i%5:i%5;return{x:(c+.5)*172,y:(4-r+.5)*189.4}};
-const tone=n=>{const i=n-1,r=Math.floor(i/5),c=r%2?4-i%5:i%5;return TONES[(c+r*2)%4]};
+const SQTONE={1:'#43aa8b',2:'#f96e4f',3:'#8fbd6e',4:'#f6c657',5:'#8fbd6e',6:'#43aa8b',7:'#8fbd6e',8:'#f6c657',9:'#43aa8b',10:'#f96e4f',11:'#43aa8b',12:'#f6c657',13:'#f96e4f',14:'#43aa8b',15:'#8fbd6e',16:'#43aa8b',17:'#8fbd6e',18:'#f6c657',19:'#f96e4f',20:'#8fbd6e',21:'#f96e4f',22:'#8fbd6e',23:'#43aa8b',24:'#f6c657',25:'#f96e4f'};
+const tone=n=>SQTONE[n]||TONES[0];
 const pairs=s=>{const m={};String(s||'').split(/[,;\n]+/).forEach(p=>{const[a,b]=p.trim().split(/[-–>→ ]+/).map(Number);if(a>1&&a<LAST&&b>=1&&b<=LAST&&a!==b)m[a]=b});return m};
+const QL=()=>P.q||S.q||[],CL=()=>P.c||S.c||[];
 const jumps=()=>({...pairs(S.lad),...pairs(S.snk)});
-const landable=()=>{const j=jumps();const l=[];for(let n=2;n<LAST;n++)if(!j[n])l.push(n);return l};
+const landable=()=>{const j=jumps();const l=[];for(let n=2;n<=LAST;n++)if(!j[n])l.push(n);return l};
 function slot(sq){const i=landable().indexOf(sq);return i<0?null:i}
-function activity(sq,coin){if(!coin||sq>=LAST)return null;const i=slot(sq);if(i==null)return null;const l=coin==='H'?(S.q||[]):(S.c||[]);if(!l.length)return null;return{coin,text:l[i%l.length],n:i%l.length+1}}
+function activity(sq,coin){if(!coin)return null;const i=slot(sq);if(i==null)return null;const l=coin==='H'?QL():CL();if(!l.length)return null;return{coin,text:l[i%l.length],n:i%l.length+1}}
 function renderAbout(){}
-function showTab(t){const a=t==='about';$('about').hidden=!a;$('play').hidden=a;$('tabAbout').setAttribute('aria-selected',a);$('tabPlay').setAttribute('aria-selected',!a);if(a)renderAbout()}
+function showTab(t){const T={play:'tabPlay',about:'tabAbout',boards:'tabBoards'};$('about').hidden=t!=='about';$('play').hidden=t!=='play';$('boards').hidden=t!=='boards';for(const k in T)$(T[k]).setAttribute('aria-selected',k===t);if(t==='about')renderAbout();if(t==='boards')renderBoards()}
 const keyOf=n=>{const s=n.trim().toLowerCase().replace(/\s+/g,' ');return 'p-'+[...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,180)};
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function fmtDate(d){const[y,m,dd]=String(d).split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString(undefined,{day:'numeric',month:'short'})}
@@ -306,7 +347,7 @@ function fmtDate(d){const[y,m,dd]=String(d).split('-').map(Number);return new Da
 /* ---------- avatar with the cream background removed ---------- */
 let avatarImg=null;
 (()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);
- try{const d=x.getImageData(0,0,c.width,c.height),p=d.data;for(let k=0;k<p.length;k+=4){if(p[k]>235&&p[k+1]>230&&p[k+2]>170&&p[k+2]<230)p[k+3]=0}x.putImageData(d,0,0);const u=c.toDataURL('image/png');$('tokImg').src=u;$('welAva').src=u;const a=new Image();a.src=u;avatarImg=a}catch(e){avatarImg=im}};im.src='avatar.png'})();
+ try{const d=x.getImageData(0,0,c.width,c.height),p=d.data;for(let k=0;k<p.length;k+=4){if(p[k]>235&&p[k+1]>230&&p[k+2]>170&&p[k+2]<230)p[k+3]=0;else if(p[k]-p[k+2]>40){const t=Math.min(1,p[k]/245);p[k]=Math.round(180*t);p[k+1]=Math.round(156*t);p[k+2]=Math.round(255*t)}}x.putImageData(d,0,0);const u=c.toDataURL('image/png');$('tokImg').src=u;$('welAva').src=u;const a=new Image();a.src=u;avatarImg=a}catch(e){avatarImg=im}};im.src='avatar.png'})();
 
 /* ---------- local fallback storage ---------- */
 const LS='lbf-board-v2';
@@ -326,7 +367,6 @@ async function savePlayer(){const doc={name:me.name,...P,updated:Date.now()};
 async function putEntry(e){const i=E.findIndex(x=>x.id===e.id);if(i<0)E.push(e);else E[i]=e;E.sort((a,b)=>a.t-b.t);
  if(remote)await db.doc('players/'+me.key+'/entries/'+e.id).set(e);else{const o=lsAll();o.players[me.key].E=E;lsPut(o)}}
 async function dropEntry(id){E=E.filter(x=>x.id!==id);if(remote)await db.doc('players/'+me.key+'/entries/'+id).delete();else{const o=lsAll();o.players[me.key].E=E;lsPut(o)}}
-async function saveSettings(){if(remote)await db.doc('meta/settings').set(S);else{const o=lsAll();o.S=S;lsPut(o)}}
 async function prep(f){let bmp;try{bmp=await createImageBitmap(f)}catch(e){bmp=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(f)})}
  const k=Math.min(1,1600/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.86))}
 
@@ -339,15 +379,15 @@ async function enter(name){
  name=String(name||'').trim().replace(/\s+/g,' ');if(!name){$('nameIn').focus();toast('Type your name first');return}
  $('nameGo').disabled=true;await ready;
  me={key:keyOf(name),name};try{localStorage.setItem('lbf-me',name)}catch(e){}
- E=[];P={pos:1,ups:0,downs:0,moves:0};
+ E=[];P={pos:1,ups:0,downs:0,moves:0,hist:[]};
  try{
-  if(remote){const s=await db.doc('players/'+me.key).get();if(s.exists){const d=s.data();P={pos:d.pos||1,ups:d.ups||0,downs:d.downs||0,moves:d.moves||0};me.name=d.name||name}else{await savePlayer()}
+  if(remote){const s=await db.doc('players/'+me.key).get();if(s.exists){const d=s.data();P=fromDoc(d);me.name=d.name||name}else{await savePlayer()}
    unsubs.forEach(u=>u());unsubs=[db.collection('players/'+me.key+'/entries').onSnapshot(sn=>{if(busy)return;E=sn.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>a.t-b.t);render()},()=>{}),
-    db.doc('players/'+me.key).onSnapshot(sn=>{if(busy||!sn.exists)return;const d=sn.data();P={pos:d.pos||1,ups:d.ups||0,downs:d.downs||0,moves:d.moves||0};render()},()=>{})]}
-  else{const o=lsAll(),p=o.players?.[me.key];if(p){P={pos:p.pos||1,ups:p.ups||0,downs:p.downs||0,moves:p.moves||0};E=p.E||[];me.name=p.name||name}else await savePlayer()}
+    db.doc('players/'+me.key).onSnapshot(sn=>{if(busy||!sn.exists)return;const d=sn.data();P=fromDoc(d);render()},()=>{})]}
+  else{const o=lsAll(),p=o.players?.[me.key];if(p){P=fromDoc(p);E=p.E||[];me.name=p.name||name}else await savePlayer()}
  }catch(err){$('nameGo').disabled=false;toast('Could not open the board — try again');return}
  $('nameGo').disabled=false;$('welcome').hidden=true;$('game').hidden=false;scrollTo(0,0);toast(P.moves?`Welcome back, ${me.name}!`:`Welcome, ${me.name}!`);render()}
-$('tabPlay').onclick=()=>showTab('play');$('tabAbout').onclick=()=>showTab('about');
+$('tabPlay').onclick=()=>showTab('play');$('tabBoards').onclick=()=>showTab('boards');$('tabAbout').onclick=()=>showTab('about');
 $('aboutIntro').appendChild((()=>{const n=$('intro').cloneNode(true);n.removeAttribute('id');return n})());
 $('switch').onclick=()=>{showTab('play');unsubs.forEach(u=>u());unsubs=[];me=null;$('game').hidden=true;$('welcome').hidden=false;$('nameIn').value='';if(!remote){ALL=Object.values(lsAll().players||{});renderWho()}$('nameIn').focus()};
 
@@ -361,7 +401,7 @@ function render(){if(!me)return;
  if(!busy)placeTok(p);
  $('hiName').textContent=me.name;$('tokName').textContent=me.name;
  $('sq').textContent=p;$('sqLbl').textContent=fin?'finished!':'of 25';$('barFill').style.width=(p-1)/(LAST-1)*100+'%';
- $('heads').disabled=$('tails').disabled=fin||busy;$('minus').disabled=p<=1||busy;$('done').hidden=!fin;
+ $('heads').disabled=$('tails').disabled=fin||busy;$('minus').disabled=!P.hist.length||busy;$('done').hidden=!fin;
  $('marks').innerHTML=marksSVG();
  const photos=E.filter(e=>e.photo).length;
  $('tally').innerHTML=[[friendsMet(),'friends met'],[photos,'photos'],[P.ups,'ladders'],[P.downs,'snakes']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
@@ -372,6 +412,7 @@ function renderJournal(){const ol=$('entries');
   <div class="meta"><b>Square ${esc(e.square)}</b><span>${esc(fmtDate(e.date))}</span></div>
   ${(e.friends||[]).length?`<div class="fr">${e.friends.map(f=>`<span>${esc(f.n)}${f.c?` <i>${esc(f.c)}</i>`:''}</span>`).join('')}</div>`:''}
   ${e.act?`<p class="act"><i>${e.coin==='H'?'Question':'Challenge'}:</i> ${esc(e.act)}</p>`:''}
+  ${e.act2?`<p class="act"><i>Challenge:</i> ${esc(e.act2)}</p>`:''}
   ${e.note?`<p>${esc(e.note)}</p>`:''}
   <div class="ops"><button type="button" class="lite" data-edit="${esc(e.id)}">Edit</button><button type="button" class="lite" data-del="${esc(e.id)}">Delete</button></div></div></li>`).join('');
  ol.querySelectorAll('.pic[data-photo]').forEach(async el=>{const u=await photoSrc(el.dataset.photo);if(u){const im=new Image();im.alt='Group photo';im.src=u;el.textContent='';el.appendChild(im)}})}
@@ -383,7 +424,7 @@ async function move(d){
  if(busy||!me)return;const from=P.pos;
  if(d>0&&from>=LAST||d<0&&from<=1)return;
  const land=Math.min(LAST,from+d),j=d>0?jumps()[land]:null,to=j||land,prevP={...P};
- P={...P,pos:to,moves:P.moves+1,ups:P.ups+(j&&j>land?1:0),downs:P.downs+(j&&j<land?1:0)};
+ P={...P,pos:to,moves:P.moves+1,ups:P.ups+(j&&j>land?1:0),downs:P.downs+(j&&j<land?1:0),hist:[...P.hist,{pos:from,ups:P.ups,downs:P.downs,moves:P.moves}].slice(-80)};
  busy=true;render();
  let failed=false;const saving=savePlayer().catch(()=>{failed=true});
  for(let n=from+Math.sign(d);d>0?n<=land:n>=land;n+=Math.sign(d)){hop();placeTok(n);await sleep(320)}
@@ -391,9 +432,39 @@ async function move(d){
  await saving;busy=false;
  if(failed){P=prevP;render();toast('Could not save the move — try again');return}
  render();
+ if(d>0&&to>=LAST){celebrate(d===2?'H':'T');return}
  if(d>0)openMem(null,to,j?(j>land?'up':'down'):null,d===2?'H':'T')}
-$('tails').onclick=()=>move(1);$('heads').onclick=()=>move(2);$('minus').onclick=()=>move(-1);
-addEventListener('keydown',e=>{if($('game').hidden||document.querySelector('dialog[open]')||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='t'||e.key==='T')move(1);if(e.key==='h'||e.key==='H')move(2);if(e.key==='ArrowLeft'||e.key==='-')move(-1)});
+async function undo(){
+ if(busy||!me||!P.hist.length)return;const prevP={...P},h=P.hist,back=h[h.length-1].pos;
+ P={...P,...h[h.length-1],hist:h.slice(0,-1)};busy=true;render();
+ let failed=false;const saving=savePlayer().catch(()=>{failed=true});
+ const t=$('tok');t.classList.add('slide');placeTok(back);await sleep(950);t.classList.remove('slide');
+ await saving;busy=false;
+ if(failed){P=prevP;render();toast('Could not undo — try again');return}
+ render();toast(`Undone — back on square ${back}`)}
+$('tails').onclick=()=>move(1);$('heads').onclick=()=>move(2);$('minus').onclick=undo;
+addEventListener('keydown',e=>{if($('game').hidden||document.querySelector('dialog[open]')||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='t'||e.key==='T')move(1);if(e.key==='h'||e.key==='H')move(2);if(e.key==='ArrowLeft'||e.key==='-')undo()});
+
+/* ---------- finish party ---------- */
+let winCoin=null,confRun=0;
+function confetti(){const cv=$('confetti');if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const run=++confRun,dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);
+ const C=['#43aa8b','#f96e4f','#8fbd6e','#f6c657','#fffbd0','#141414'],ps=[];
+ const burst=(ox,dir)=>{for(let i=0;i<110;i++){const a=-Math.PI/2+dir*(.15+Math.random()*.55),v=9+Math.random()*12;ps.push({x:ox,y:H+10,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:Math.random()*6,vr:(Math.random()-.5)*.4,w:6+Math.random()*8,h:4+Math.random()*6,c:C[i%C.length],round:Math.random()<.3})}};
+ burst(0,1);burst(W,-1);setTimeout(()=>{if(run===confRun){burst(W*.3,.3);burst(W*.7,-.3)}},700);
+ const t0=performance.now();
+ (function f(t){if(run!==confRun)return;x.clearRect(0,0,W,H);
+  ps.forEach(p=>{p.vy+=.28;p.vx*=.99;p.vy*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;
+   if(p.round){x.beginPath();x.arc(0,0,p.w/2.5,0,7);x.fill()}else x.fillRect(-p.w/2,-p.h/2,p.w,Math.max(2,p.h*Math.abs(Math.cos(p.r*2))))
+   x.restore()});
+  if(t-t0<6000)requestAnimationFrame(f);else x.clearRect(0,0,W,H)})(t0)}
+function celebrate(coin){winCoin=coin;
+ $('winAva').src=$('tokImg').src;$('winSub').textContent=`${me.name}, you made it to square 25!`;
+ $('winStats').innerHTML=[[friendsMet(),'friends'],[E.filter(e=>e.photo).length,'photos'],[P.ups,'ladders'],[P.downs,'snakes']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
+ $('winMem').textContent='Last question + challenge';$('winDlg').showModal();confetti();try{navigator.vibrate&&navigator.vibrate([80,60,80,60,160])}catch(e){}}
+$('winMem').onclick=()=>{confRun++;$('winDlg').close();openMem(null,LAST,null,winCoin)};
+$('winRecap').onclick=()=>{confRun++;$('winDlg').close();openRecap(true)};
+$('winDlg').addEventListener('cancel',()=>{confRun++;archive()});
 
 /* ---------- memory prompt ---------- */
 function friendRows(){$('friends').innerHTML=mem.friends.map((f,i)=>`<div class="friend"><input id="fn${i}" data-i="${i}" data-k="n" placeholder="Name" aria-label="Name ${i+1}" value="${esc(f.n)}"><input id="fc${i}" data-i="${i}" data-k="c" placeholder="Contact" aria-label="Contact ${i+1}" value="${esc(f.c)}"><button type="button" data-rm="${i}" aria-label="Remove person ${i+1}">✕</button></div>`).join('')}
@@ -404,13 +475,14 @@ $('mNote').oninput=e=>mem.note=e.target.value;
 function setPrev(u){memURL=u;$('mPrev').hidden=!u;if(u)$('mPrev').src=u;$('mClear').hidden=!u}
 async function openMem(id,square,jump,coin){
  const e=id?E.find(x=>x.id===id):null;
- const a=e?(e.act?{coin:e.coin,text:e.act}:null):activity(square,coin);
- mem={act:a,id:e?.id||null,square:e?.square||square,friends:e?.friends?.length?e.friends.map(f=>({...f})):[{n:'',c:''}],note:e?.note||'',photo:e?.photo||null};
+ const fin=!e&&square>=LAST,a=e?(e.act?{coin:e.coin,text:e.act}:null):activity(square,fin?'H':coin),a2=e?(e.act2||null):fin?activity(LAST,'T')?.text||null:null;
+ mem={act:a,act2:a2,id:e?.id||null,square:e?.square||square,friends:e?.friends?.length?e.friends.map(f=>({...f})):[{n:'',c:''}],note:e?.note||'',photo:e?.photo||null};
  memBlob=null;memWait=null;setPrev(e?.photo?await photoSrc(e.photo):null);
  $('memNum').textContent=mem.square;$('memNum').style.background=tone(mem.square);
  $('memTitle').textContent=e?'Edit memory':jump==='up'?'Ladder climbed!':jump==='down'?'Snake slide!':mem.square>=LAST?'Finish line!':'Nice move!';
  $('memSub').textContent=e?`Square ${mem.square} · ${fmtDate(e.date)}`:`You're on square ${mem.square}. Take a group pic and exchange contacts!`;
  $('memAct').hidden=!a;if(a){$('memAct').className='actbox '+a.coin;$('memActT').textContent=a.coin==='H'?'Heads · Answer a question!':'Tails · Complete a challenge!';$('memActX').textContent=a.text}
+ $('memAct2').hidden=!a2;$('memAct2X').textContent=a2||'';
  $('mNote').value=mem.note;$('mMsg').textContent='';friendRows();$('memDlg').returnValue='';$('memDlg').showModal()}
 $('mPhoto').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('mMsg').textContent='Preparing photo…';memWait=prep(f);try{memBlob=await memWait;setPrev(URL.createObjectURL(memBlob));$('mMsg').textContent=''}catch(err){$('mMsg').textContent='Could not read that photo.'}memWait=null};
 $('mClear').onclick=()=>{memBlob=null;mem.photo=null;setPrev(null)};
@@ -422,11 +494,11 @@ $('mSave').onclick=async()=>{
  let photo=mem.photo;
  try{if(memBlob)photo=await savePhoto(memBlob)}catch(e){$('mMsg').textContent='Photo could not be uploaded — saved without it.'}
  const old=mem.id?E.find(x=>x.id===mem.id):null;
- const entry={id:mem.id||'e'+Date.now().toString(36),t:old?.t||Date.now(),date:old?.date||today(),square:mem.square,photo:photo||null,friends,note:mem.note.trim(),coin:mem.act?.coin||null,act:mem.act?.text||null};
+ const entry={id:mem.id||'e'+Date.now().toString(36),t:old?.t||Date.now(),date:old?.date||today(),square:mem.square,photo:photo||null,friends,note:mem.note.trim(),coin:mem.act?.coin||null,act:mem.act?.text||null,act2:mem.act2||null};
  try{await putEntry(entry);$('memDlg').close('saved');render();toast(friends.length?`Saved — ${friends.length} new friend${friends.length>1?'s':''}!`:'Memory saved')}
  catch(e){$('mMsg').textContent='Could not save. Check the connection and try again.'}
  $('mSave').disabled=false};
-$('memDlg').addEventListener('close',()=>{if(!mem.id&&P.pos>=LAST&&mem.square>=LAST)setTimeout(openRecap,400)});
+$('memDlg').addEventListener('close',()=>{if(!mem.id&&P.pos>=LAST&&mem.square>=LAST)setTimeout(()=>openRecap(true),400)});
 
 /* ---------- journal actions ---------- */
 let delArm=null;
@@ -436,10 +508,13 @@ $('entries').onclick=async e=>{const ed=e.target.closest('[data-edit]'),dl=e.tar
   delArm=null;try{await dropEntry(id);render();toast('Memory deleted')}catch(err){toast('Could not delete — try again')}}};
 
 /* ---------- settings ---------- */
-$('openSet').onclick=()=>{$('sLad').value=S.lad;$('sSnk').value=S.snk;$('sQ').value=(S.q||[]).join('\n');$('sC').value=(S.c||[]).join('\n');$('resetYes').hidden=true;$('setDlg').showModal()};
-$('setSave').onclick=async()=>{if(!owner)return;const ln=v=>v.split('\n').map(x=>x.trim()).filter(Boolean);S={lad:$('sLad').value,snk:$('sSnk').value,q:ln($('sQ').value),c:ln($('sC').value)};render();try{await saveSettings();$('setDlg').close();toast('Settings saved')}catch(e){toast('Could not save settings')}};
+$('openSet').onclick=()=>{$('sQ').value=QL().join('\n');$('sC').value=CL().join('\n');$('resetYes').hidden=true;$('setDlg').showModal()};
+async function saveLists(q,c,msg){if(!me)return;const prevP={...P};P={...P,q,c};try{await savePlayer();$('setDlg').close();render();toast(msg)}catch(e){P=prevP;toast('Could not save — try again')}}
+$('setSave').onclick=()=>{const ln=v=>v.split('\n').map(x=>x.trim()).filter(Boolean),q=ln($('sQ').value),c=ln($('sC').value);
+ const same=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);saveLists(q.length&&!same(q,S.q||[])?q:null,c.length&&!same(c,S.c||[])?c:null,'Your questions and challenges are saved')};
+$('setDef').onclick=()=>saveLists(null,null,'Back to the original lists');
 $('reset').onclick=()=>{$('resetYes').hidden=false};
-$('resetYes').onclick=async()=>{P={pos:1,ups:0,downs:0,moves:0};try{await savePlayer()}catch(e){}$('setDlg').close();render();toast('Back to square 1')};
+$('resetYes').onclick=async()=>{P={...P,pos:1,ups:0,downs:0,moves:0,hist:[],board:null};try{await savePlayer()}catch(e){}$('setDlg').close();render();toast('Back to square 1')};
 
 /* ---------- recap image ---------- */
 const loadImg=src=>new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src});
@@ -447,8 +522,12 @@ function wrap(x,s,X,Y,w,lh,max){const words=String(s).split(/\s+/);let line='',n
 let recapBlob=null;
 async function buildRecap(){
  await document.fonts.ready;
- const W=1080,pad=60,cols=3,gap=24,tw=(W-pad*2-gap*(cols-1))/cols,th=tw+100,rows=Math.ceil(E.length/cols),bw=W-pad*2,bh=bw*947/860;
- const H=Math.round(250+bh+150+rows*(th+gap)+90);
+ const W=1080,pad=60,cols=3,gap=24,tw=(W-pad*2-gap*(cols-1))/cols,bw=W-pad*2,bh=bw*947/860;
+ const mx=document.createElement('canvas').getContext('2d');mx.font="400 19px Rubik";
+ const wrapL=(t,w)=>{const out=[];let line='';for(const wd of String(t).split(/\s+/)){const tt=line?line+' '+wd:wd;if(mx.measureText(tt).width>w&&line){out.push(line);line=wd}else line=tt}if(line)out.push(line);return out};
+ const TX=E.map(e=>{const fr=(e.friends||[]).filter(f=>f.n||f.c);const L=[];fr.forEach(f=>{wrapL(f.n||'',tw).forEach(l=>L.push({t:l,b:1}));if(f.c)wrapL(f.c,tw).forEach(l=>L.push({t:l}))});if(!fr.length&&e.note)wrapL(e.note,tw).slice(0,3).forEach(l=>L.push({t:l}));return L});
+ const RH=[];for(let r=0;r*cols<E.length;r++){let m=0;for(let i=r*cols;i<Math.min(E.length,r*cols+cols);i++)m=Math.max(m,TX[i].length);RH.push(tw+48+m*24+10)}
+ const H=Math.round(250+bh+150+RH.reduce((a,b)=>a+b+gap,0)+90);
  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
  x.fillStyle='#fffbd0';x.fillRect(0,0,W,H);x.fillStyle='#141414';
  x.font="400 92px 'Caveat Brush'";const sw=x.measureText('snakes').width;x.font="800 76px Rubik";const lw=x.measureText(' + ladders').width;const sx=(W-sw-lw)/2;
@@ -458,12 +537,12 @@ async function buildRecap(){
  x.fillText(`${first?fmtDate(first)+(last!==first?' – '+fmtDate(last):'')+' · ':''}${P.pos>=LAST?'finished!':'on square '+P.pos}`,W/2,210);
  const by=240,art=document.querySelector('.board img.art'),board=art.complete&&art.naturalWidth?art:await loadImg(art.src);
  x.fillStyle='#141414';x.fillRect(pad+8,by+8,bw,bh);if(board)x.drawImage(board,pad,by,bw,bh);x.lineWidth=4;x.strokeRect(pad,by,bw,bh);
- const su=URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 947" width="860" height="947">${marksSVG()}</svg>`],{type:'image/svg+xml'}));const mk=await loadImg(su);if(mk)x.drawImage(mk,pad,by,bw,bh);URL.revokeObjectURL(su);
- if(avatarImg){const p=cell(P.pos),k=bw/860,aw=bw*.11,ah=aw*avatarImg.naturalHeight/avatarImg.naturalWidth;x.drawImage(avatarImg,pad+p.x*k-aw/2,by+p.y*k-ah*.56,aw,ah)}
+ const su2=URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 947" width="860" height="947">${marksSVG()}</svg>`],{type:'image/svg+xml'}));const mk2=await loadImg(su2);if(mk2)x.drawImage(mk2,pad,by,bw,bh);URL.revokeObjectURL(su2);
+ if(avatarImg){const p=cell(P.pos),k=bw/860,aw=bw*.08,ah=aw*avatarImg.naturalHeight/avatarImg.naturalWidth;x.drawImage(avatarImg,pad+p.x*k-aw/2,by+p.y*k-ah*.55,aw,ah)}
  const sy=by+bh+70,stats=[[friendsMet(),'friends met'],[E.filter(e=>e.photo).length,'photos'],[P.ups,'ladders'],[P.downs,'snakes']],cw=(W-pad*2)/stats.length;
  stats.forEach(([v,l],i)=>{const cx=pad+cw*i+cw/2;x.fillStyle='#141414';x.font="800 48px Rubik";x.fillText(v,cx,sy);x.font="400 22px Rubik";x.fillStyle='#5b5640';x.fillText(l,cx,sy+30)});
  const gy=sy+80;
- for(let i=0;i<E.length;i++){const e=E[i],cx=pad+(i%cols)*(tw+gap),cy=gy+Math.floor(i/cols)*(th+gap);
+ for(let i=0;i<E.length;i++){const e=E[i],r=Math.floor(i/cols),cx=pad+(i%cols)*(tw+gap),cy=gy+RH.slice(0,r).reduce((a,b)=>a+b+gap,0);
   x.fillStyle=tone(e.square);x.fillRect(cx,cy,tw,tw);
   const u=await photoSrc(e.photo),im=u?await loadImg(u):null;
   if(im){const s=Math.min(im.width,im.height);x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,cx,cy,tw,tw)}
@@ -471,15 +550,41 @@ async function buildRecap(){
   x.strokeStyle='#141414';x.lineWidth=3;x.strokeRect(cx,cy,tw,tw);
   x.fillStyle='#fffbd0';x.beginPath();x.arc(cx+30,cy+30,22,0,7);x.fill();x.stroke();x.fillStyle='#141414';x.font="800 22px Rubik";x.textAlign='center';x.fillText(e.square,cx+30,cy+38);
   x.textAlign='left';x.font="700 20px Rubik";x.fillText(`Square ${e.square} · ${fmtDate(e.date)}`,cx,cy+tw+30);
-  x.font="400 19px Rubik";x.fillStyle='#3a3728';const names=(e.friends||[]).map(f=>f.n).filter(Boolean).join(', ');wrap(x,names?'With '+names:(e.note||''),cx,cy+tw+56,tw,24,2)}
+  TX[i].forEach((l,k)=>{x.font=l.b?"700 19px Rubik":"400 19px Rubik";x.fillStyle=l.b?'#141414':'#3a3728';x.fillText(l.t,cx,cy+tw+56+k*24)})}
  x.textAlign='center';x.fillStyle='#141414';x.font="400 22px Rubik";x.fillText('+ E V O Y T H',W/2,H-36);
  return new Promise(r=>c.toBlob(r,'image/jpeg',.9))}
-async function openRecap(){if($('recapDlg').open)return;
- $('recapImg').hidden=true;$('recapMsg').textContent='Building the recap…';$('recapSave').hidden=!downloads;$('recapSave').disabled=true;$('recapDlg').showModal();
- try{recapBlob=await buildRecap();$('recapImg').src=URL.createObjectURL(recapBlob);$('recapImg').hidden=false;$('recapMsg').textContent=E.length?'Every square, every photo, every new friend.':'No memories yet — here is your board so far.';$('recapSave').disabled=false}
+async function openRecap(auto){if($('recapDlg').open)return;if(auto!==true)auto=false;$('recapTitle').textContent='Your recap';
+ $('recapImg').hidden=true;$('recapMsg').textContent='Building the recap…';$('recapSave').hidden=!downloads;$('recapHint').textContent=downloads?'On a phone you can also press and hold the image to save it.':'Press and hold the image (or right-click it) to save it.';$('recapSave').disabled=true;$('recapDlg').showModal();
+ try{recapBlob=await buildRecap();$('recapImg').src=URL.createObjectURL(recapBlob);$('recapImg').hidden=false;$('recapMsg').textContent=E.length?'Every square, every photo, every new friend.':'No memories yet — here is your board so far.';$('recapSave').disabled=false;if(auto&&P.pos>=LAST)archive(recapBlob)}
  catch(e){$('recapMsg').textContent='Could not build the recap image.'}}
-$('recapBtn').onclick=openRecap;$('recapAny').onclick=openRecap;
+$('recapBtn').onclick=()=>openRecap();$('recapAny').onclick=()=>openRecap();
 $('recapSave').onclick=async()=>{if(!downloads||!recapBlob)return;try{await downloads.save({filename:`lets-be-friends-${today()}.jpg`,data:recapBlob});toast('Recap saved')}catch(e){if(e?.code!=='declined')toast('Could not save — press and hold the image instead')}};
+
+/* ---------- finished boards ---------- */
+let BOARDS=[],bDelArm=null;
+async function archive(blob){if(!me||P.pos<LAST)return;
+ try{blob=blob||await buildRecap();const img=await savePhoto(blob),id=P.board||('b'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+  const b={id,name:me.name,key:me.key,img,done:Date.now(),date:today(),friends:friendsMet(),photos:E.filter(e=>e.photo).length,ups:P.ups,downs:P.downs};
+  if(remote)await db.doc('boards/'+id).set(b);else{const o=lsAll();o.boards=o.boards||{};o.boards[id]=b;lsPut(o);BOARDS=Object.values(o.boards)}
+  if(P.board!==id){P={...P,board:id};await savePlayer()}
+  if(!$('boards').hidden)renderBoards();toast('Board saved to Finished boards')}
+ catch(e){toast('Could not save to Finished boards')}}
+function renderBoards(){const l=[...BOARDS].sort((a,b)=>b.done-a.done);
+ $('boardsMsg').textContent=l.length?`${l.length} finished board${l.length>1?'s':''}. Each one is saved here automatically when it reaches square 25.`:'No finished boards yet. Each board that reaches square 25 is saved here automatically with its recap.';
+ $('bgrid').innerHTML=l.map(b=>`<li class="bcard"><button type="button" class="bimg" data-view="${esc(b.id)}" aria-label="Open ${esc(b.name)}'s recap"><img data-img="${esc(b.img)}" alt=""></button>
+  <h3>${esc(b.name)}</h3><p>Finished ${esc(fmtDate(b.date))} · ${esc(b.friends)} friend${b.friends==1?'':'s'} · ${esc(b.photos)} photo${b.photos==1?'':'s'}</p>
+  <div class="row"><button type="button" class="go" data-save="${esc(b.id)}">Save</button><button type="button" data-bdel="${esc(b.id)}">${bDelArm===b.id?'Tap again to delete':'Delete'}</button></div></li>`).join('');
+ $('bgrid').querySelectorAll('img[data-img]').forEach(async im=>{const u=await photoSrc(im.dataset.img);if(u)im.src=u})}
+async function boardBlob(b){const u=await photoSrc(b.img);if(!u)throw 0;return (await fetch(u)).blob()}
+$('bgrid').onclick=async e=>{const v=e.target.closest('[data-view]'),sv=e.target.closest('[data-save]'),dl=e.target.closest('[data-bdel]');
+ if(v){const b=BOARDS.find(x=>x.id===v.dataset.view);if(!b)return;const u=await photoSrc(b.img);recapBlob=null;$('recapTitle').textContent=`${b.name}'s board`;$('recapMsg').textContent=`Finished ${fmtDate(b.date)}`;$('recapImg').src=u;$('recapImg').hidden=false;$('recapSave').hidden=true;$('recapHint').textContent='Use Save on the board card to keep a copy.';$('recapDlg').showModal()}
+ if(sv){const b=BOARDS.find(x=>x.id===sv.dataset.save);if(!b)return;
+  try{const blob=await boardBlob(b),fn=`lets-be-friends-${b.name.replace(/[^\w-]+/g,'-').toLowerCase()}-${b.date}.jpg`;
+   if(downloads){await downloads.save({filename:fn,data:blob});toast('Recap saved')}
+   else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove();toast('Recap saved')}}
+  catch(err){if(err?.code!=='declined')toast('Could not save — open it and press and hold the image')}}
+ if(dl){const id=dl.dataset.bdel;if(bDelArm!==id){bDelArm=id;renderBoards();setTimeout(()=>{if(bDelArm===id){bDelArm=null;renderBoards()}},4000);return}
+  bDelArm=null;try{if(remote)await db.doc('boards/'+id).delete();else{const o=lsAll();delete o.boards[id];lsPut(o)}BOARDS=BOARDS.filter(x=>x.id!==id);renderBoards();toast('Board deleted')}catch(err){toast('Could not delete — try again')}}};
 
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
 
@@ -488,11 +593,12 @@ try{$('nameIn').value=localStorage.getItem('lbf-me')||''}catch(e){}
 const ready=(async()=>{
  const use=n=>window.claude?.use?Promise.race([Promise.resolve(window.claude.use(n)).catch(()=>null),new Promise(r=>setTimeout(()=>r(null),6000))]):Promise.resolve(null);
  [db,assets,downloads]=await Promise.all([use('db'),use('assets'),use('downloads')]);
- use('user').then(async u=>{try{owner=db?((await u?.isOwner())??false):true}catch(e){owner=false}$('jumpSet').hidden=!owner});
+ use('user').then(async u=>{try{owner=db?((await u?.isOwner())??false):true}catch(e){owner=false}});
  if(db){remote=true;
   db.doc('meta/settings').onSnapshot(s=>{if(s.exists)S={...DEFS,...s.data()};render();if(!$('about').hidden)renderAbout()},()=>{});
-  db.collection('players').onSnapshot(sn=>{ALL=sn.docs.map(d=>d.data());renderWho()},()=>{})}
- else{const o=lsAll();if(o.S)S={...DEFS,...o.S};ALL=Object.values(o.players||{});renderWho()}
+  db.collection('players').onSnapshot(sn=>{ALL=sn.docs.map(d=>d.data());renderWho()},()=>{});
+  db.collection('boards').onSnapshot(sn=>{BOARDS=sn.docs.map(d=>({...d.data(),id:d.id}));if(!$('boards').hidden)renderBoards()},()=>{})}
+ else{const o=lsAll();if(o.S)S={...DEFS,...o.S};ALL=Object.values(o.players||{});BOARDS=Object.values(o.boards||{});renderWho()}
  $('welMsg').textContent=remote?'Your progress is saved to the shared board.':'Progress is saved on this device.'})();
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({name:me?.name||null}));
