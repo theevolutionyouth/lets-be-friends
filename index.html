@@ -32,6 +32,10 @@ textarea{min-height:70px;resize:vertical}
 label{font-weight:500}
 .muted{color:var(--mute);font-size:14px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ico{width:48px;height:48px;min-height:48px;padding:0;border-radius:50%;display:grid;place-items:center}
+.top .sub{margin:-2px 0 4px;font:400 26px/1 'Caveat Brush',cursive}.top .sub b{font:800 22px/1 Rubik,sans-serif;letter-spacing:-.2px}
+header.top{align-items:flex-start;flex-wrap:nowrap}header.top>.row{flex:none;flex-wrap:nowrap}
+@media(max-width:400px){header.top h1{font-size:27px;white-space:nowrap}.ico{width:44px;height:44px;min-height:44px}}
 
 /* welcome */
 #welcome{min-height:100dvh;display:grid;place-items:center;padding:24px max(16px,4vw)}
@@ -63,7 +67,7 @@ label{font-weight:500}
 .tok{position:absolute;width:8%;transform:translate(-50%,-52%);transition:left .24s ease,top .24s ease;z-index:3;text-align:center;pointer-events:none}
 .tok img{width:100%;display:block;filter:drop-shadow(0 4px 0 rgba(0,0,0,.25))}
 .tok span{display:inline-block;margin-top:-2px;font-weight:700;font-size:clamp(11px,1.5vw,14px);background:#fffbd0;color:#141414;border:2px solid #141414;border-radius:99px;padding:0 8px;white-space:nowrap;max-width:220%;overflow:hidden;text-overflow:ellipsis}
-.tok.r span{transform:translateX(-38%)}.tok.l span{transform:translateX(38%)}
+.tok.t{transform:translate(-50%,-40%)}.tok.r span{transform:translateX(-38%)}.tok.l span{transform:translateX(38%)}
 .tok.hop img{animation:hop .26s ease}
 @keyframes hop{50%{transform:translateY(-24%)}}
 .tok.slide{transition:left .9s cubic-bezier(.5,0,.3,1),top .9s cubic-bezier(.5,0,.3,1)}
@@ -73,12 +77,12 @@ label{font-weight:500}
 .pad .sq{font-size:34px;font-weight:800;line-height:1}
 .pad .bar{margin-top:0}
 .flips{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-.flip{min-height:84px;border-width:3px;border-radius:20px;font-size:20px;color:#141414;border-color:#141414;gap:10px}
+.flip{min-height:72px;border-width:3px;border-radius:20px;font-size:20px;color:#141414;border-color:#141414;gap:10px}
 .flip b{width:44px;height:44px;flex:none;border-radius:50%;border:3px solid #141414;display:grid;place-items:center;font:400 26px/1 'Caveat Brush',cursive;background:#fffbd0}
 .flip span{font-size:28px;font-weight:800}
 .flip.t{background:var(--teal)}.flip.h{background:var(--gold)}
 .flip:hover{filter:brightness(1.08)}.flip.t:hover{background:var(--teal)}.flip.h:hover{background:var(--gold)}
-@media(max-width:420px){.flip{flex-direction:column;gap:4px;font-size:17px}}
+@media(max-width:520px){.flip{min-height:60px;font-size:17px;gap:8px;padding:6px 10px}.flip b{width:34px;height:34px;font-size:21px;border-width:2.5px}.flip span{font-size:22px}}
 .back{justify-self:center}
 .bar{height:12px;border:2.5px solid var(--line);border-radius:99px;overflow:hidden;background:var(--bg);margin-top:8px}
 .bar i{display:block;height:100%;background:var(--teal);transition:width .4s}
@@ -211,14 +215,15 @@ dialog form{padding:20px}
   <header class="top">
     <div>
       <h1><i>snakes</i> + ladders</h1>
-      <p class="hi">Hi <b id="hiName"></b> — flip the coin, then tap what you got.</p>
+      <p class="sub">let's be <b>friends</b></p>
+      <p class="hi">Hi <b id="hiName"></b> – flip the coin and tap what you got</p>
     </div>
     <div class="row">
-      <button type="button" id="openSet">Settings</button>
-      <button type="button" id="switch">Homepage</button>
+      <button type="button" class="ico" id="openSet" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+      <button type="button" class="ico" id="switch" aria-label="Homepage" title="Homepage"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg></button>
     </div>
   </header>
-  <nav class="tabs" role="tablist"><button type="button" role="tab" id="tabPlay" aria-selected="true">Play</button><button type="button" role="tab" id="tabBoards" aria-selected="false">Finished boards</button><button type="button" role="tab" id="tabAbout" aria-selected="false">About Let's Be Friends</button></nav>
+  <nav class="tabs" role="tablist"><button type="button" role="tab" id="tabPlay" aria-selected="true">Play</button><button type="button" role="tab" id="tabBoards" aria-selected="false">Finished boards</button><button type="button" role="tab" id="tabAbout" aria-selected="false">About</button></nav>
   <section id="boards" class="bwrap" hidden>
     <p class="muted" id="boardsMsg">Every board that reaches square 25 is saved here with its recap.</p>
     <ul class="bgrid" id="bgrid"></ul>
@@ -231,7 +236,7 @@ dialog form{padding:20px}
       <div class="board" id="board">
         <img class="art" src="board.jpg?v=4" alt="Snakes and ladders board, squares 1 to 25">
         <svg id="marks" viewBox="0 0 860 947" aria-hidden="true"></svg>
-        <div class="tok" id="tok"><img id="tokImg" src="avatar.png" alt=""><br><span id="tokName"></span></div>
+        <div class="tok" id="tok"><img id="tokImg" src="avatar.png" alt=""><span id="tokName"></span></div>
       </div>
       <div class="pad">
         <div class="mid"><div class="sq" id="sq">1</div><div class="bar"><i id="barFill" style="width:0%"></i></div><div class="muted" id="sqLbl">of 25</div></div>
@@ -288,8 +293,8 @@ dialog form{padding:20px}
 <dialog id="setDlg">
   <form method="dialog">
     <div class="dh"><h2>Settings</h2><button value="cancel">Close</button></div>
-    <div class="field"><label for="sQ">Heads questions, one per line</label><textarea id="sQ" rows="6"></textarea></div>
-    <div class="field"><label for="sC">Tails challenges, one per line</label><textarea id="sC" rows="6"></textarea></div>
+    <div class="field"><label for="sQ">Heads questions, one per line <span class="muted" id="sQn"></span></label><textarea id="sQ" rows="6"></textarea></div>
+    <div class="field"><label for="sC">Tails challenges, one per line <span class="muted" id="sCn"></span></label><textarea id="sC" rows="6"></textarea></div>
     <p class="muted">These lists are yours: changing them only changes your own board.</p>
     <div class="acts"><button type="button" class="go" id="setSave">Save</button><button type="button" id="setDef">Use the original lists</button></div>
     <hr style="border:0;border-top:2px dashed var(--line);margin:18px 0">
@@ -392,7 +397,7 @@ $('aboutIntro').appendChild((()=>{const n=$('intro').cloneNode(true);n.removeAtt
 $('switch').onclick=()=>{showTab('play');unsubs.forEach(u=>u());unsubs=[];me=null;$('game').hidden=true;$('welcome').hidden=false;$('nameIn').value='';if(!remote){ALL=Object.values(lsAll().players||{});renderWho()}$('nameIn').focus()};
 
 /* ---------- game render ---------- */
-function placeTok(n){const p=cell(n),t=$('tok');t.classList.toggle('r',p.x>700);t.classList.toggle('l',p.x<100);t.style.left=p.x/860*100+'%';t.style.top=p.y/947*100+'%'}
+function placeTok(n){const p=cell(n),t=$('tok');t.classList.toggle('r',p.x>700);t.classList.toggle('l',p.x<100);t.classList.toggle('t',n>20);t.style.left=p.x/860*100+'%';t.style.top=p.y/947*100+'%'}
 function marksSVG(){const by={};E.forEach(e=>{by[e.square]=(by[e.square]||0)+1});
  return Object.entries(by).map(([sq,c])=>{const p=cell(+sq);return `<g><circle cx="${p.x+56}" cy="${p.y-58}" r="22" fill="#fffbd0" stroke="#141414" stroke-width="3"/><path d="M${p.x+44} ${p.y-50}h24v-14h-6l-3-4h-6l-3 4h-6z" fill="#141414"/><circle cx="${p.x+56}" cy="${p.y-57}" r="4" fill="#fffbd0"/>${c>1?`<text x="${p.x+76}" y="${p.y-32}" font-family="Rubik,sans-serif" font-weight="800" font-size="20" fill="#141414">${c}</text>`:''}</g>`}).join('')}
 function friendsMet(){const s=new Set();E.forEach(e=>(e.friends||[]).forEach(f=>f.n&&s.add(f.n.trim().toLowerCase())));return s.size}
@@ -508,11 +513,12 @@ $('entries').onclick=async e=>{const ed=e.target.closest('[data-edit]'),dl=e.tar
   delArm=null;try{await dropEntry(id);render();toast('Memory deleted')}catch(err){toast('Could not delete — try again')}}};
 
 /* ---------- settings ---------- */
-$('openSet').onclick=()=>{$('sQ').value=QL().join('\n');$('sC').value=CL().join('\n');$('resetYes').hidden=true;$('setDlg').showModal()};
+$('openSet').onclick=()=>{$('sQ').value=QL().join('\n');$('sC').value=CL().join('\n');cnt();$('resetYes').hidden=true;$('setDlg').showModal()};
 async function saveLists(q,c,msg){if(!me)return;const prevP={...P};P={...P,q,c};try{await savePlayer();$('setDlg').close();render();toast(msg)}catch(e){P=prevP;toast('Could not save — try again')}}
 $('setSave').onclick=()=>{const ln=v=>v.split('\n').map(x=>x.trim()).filter(Boolean),q=ln($('sQ').value),c=ln($('sC').value);
  const same=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);saveLists(q.length&&!same(q,S.q||[])?q:null,c.length&&!same(c,S.c||[])?c:null,'Your questions and challenges are saved')};
-$('setDef').onclick=()=>saveLists(null,null,'Back to the original lists');
+let defArm=0;$('setDef').onclick=()=>{if(!defArm){defArm=setTimeout(()=>{defArm=0;$('setDef').textContent='Use the original lists'},4000);$('setDef').textContent='Tap again: your edits will be lost';return}clearTimeout(defArm);defArm=0;$('setDef').textContent='Use the original lists';saveLists(null,null,'Back to the original lists')};
+const cnt=()=>{const n=v=>v.split('\n').filter(x=>x.trim()).length;$('sQn').textContent=`(${n($('sQ').value)})`;$('sCn').textContent=`(${n($('sC').value)})`};$('sQ').oninput=cnt;$('sC').oninput=cnt;
 $('reset').onclick=()=>{$('resetYes').hidden=false};
 $('resetYes').onclick=async()=>{P={...P,pos:1,ups:0,downs:0,moves:0,hist:[],board:null};try{await savePlayer()}catch(e){}$('setDlg').close();render();toast('Back to square 1')};
 
@@ -523,10 +529,10 @@ let recapBlob=null;
 async function buildRecap(){
  await document.fonts.ready;
  const W=1080,pad=60,cols=3,gap=24,tw=(W-pad*2-gap*(cols-1))/cols,bw=W-pad*2,bh=bw*947/860;
- const mx=document.createElement('canvas').getContext('2d');mx.font="400 19px Rubik";
+ const mx=document.createElement('canvas').getContext('2d');mx.font="400 24px Rubik";
  const wrapL=(t,w)=>{const out=[];let line='';for(const wd of String(t).split(/\s+/)){const tt=line?line+' '+wd:wd;if(mx.measureText(tt).width>w&&line){out.push(line);line=wd}else line=tt}if(line)out.push(line);return out};
- const TX=E.map(e=>{const fr=(e.friends||[]).filter(f=>f.n||f.c);const L=[];fr.forEach(f=>{wrapL(f.n||'',tw).forEach(l=>L.push({t:l,b:1}));if(f.c)wrapL(f.c,tw).forEach(l=>L.push({t:l}))});if(!fr.length&&e.note)wrapL(e.note,tw).slice(0,3).forEach(l=>L.push({t:l}));return L});
- const RH=[];for(let r=0;r*cols<E.length;r++){let m=0;for(let i=r*cols;i<Math.min(E.length,r*cols+cols);i++)m=Math.max(m,TX[i].length);RH.push(tw+48+m*24+10)}
+ const TX=E.map(e=>{const fr=(e.friends||[]).filter(f=>f.n||f.c);const L=[];fr.forEach(f=>{wrapL(f.n||'',tw).forEach(l=>L.push({t:l,b:1}));if(f.c)wrapL(f.c,tw).forEach(l=>L.push({t:l}))});if(e.note){const nl=wrapL(e.note,tw).slice(0,3);nl.forEach((l,k)=>L.push({t:k===2&&wrapL(e.note,tw).length>3?l+'…':l,i:1}))}return L});
+ const RH=[];for(let r=0;r*cols<E.length;r++){let m=0;for(let i=r*cols;i<Math.min(E.length,r*cols+cols);i++)m=Math.max(m,TX[i].length);RH.push(tw+48+m*30+14)}
  const H=Math.round(250+bh+150+RH.reduce((a,b)=>a+b+gap,0)+90);
  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
  x.fillStyle='#fffbd0';x.fillRect(0,0,W,H);x.fillStyle='#141414';
@@ -538,7 +544,7 @@ async function buildRecap(){
  const by=240,art=document.querySelector('.board img.art'),board=art.complete&&art.naturalWidth?art:await loadImg(art.src);
  x.fillStyle='#141414';x.fillRect(pad+8,by+8,bw,bh);if(board)x.drawImage(board,pad,by,bw,bh);x.lineWidth=4;x.strokeRect(pad,by,bw,bh);
  const su2=URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 947" width="860" height="947">${marksSVG()}</svg>`],{type:'image/svg+xml'}));const mk2=await loadImg(su2);if(mk2)x.drawImage(mk2,pad,by,bw,bh);URL.revokeObjectURL(su2);
- if(avatarImg){const p=cell(P.pos),k=bw/860,aw=bw*.08,ah=aw*avatarImg.naturalHeight/avatarImg.naturalWidth;x.drawImage(avatarImg,pad+p.x*k-aw/2,by+p.y*k-ah*.55,aw,ah)}
+ if(avatarImg){const p=cell(P.pos),k=bw/860,aw=bw*.08,ah=aw*avatarImg.naturalHeight/avatarImg.naturalWidth;x.drawImage(avatarImg,pad+p.x*k-aw/2,by+p.y*k-ah*(P.pos>20?.42:.55),aw,ah)}
  const sy=by+bh+70,stats=[[friendsMet(),'friends met'],[E.filter(e=>e.photo).length,'photos'],[P.ups,'ladders'],[P.downs,'snakes']],cw=(W-pad*2)/stats.length;
  stats.forEach(([v,l],i)=>{const cx=pad+cw*i+cw/2;x.fillStyle='#141414';x.font="800 48px Rubik";x.fillText(v,cx,sy);x.font="400 22px Rubik";x.fillStyle='#5b5640';x.fillText(l,cx,sy+30)});
  const gy=sy+80;
@@ -549,8 +555,8 @@ async function buildRecap(){
   else{x.fillStyle='#141414';x.font="800 72px Rubik";x.textAlign='center';x.fillText(e.square,cx+tw/2,cy+tw/2+26)}
   x.strokeStyle='#141414';x.lineWidth=3;x.strokeRect(cx,cy,tw,tw);
   x.fillStyle='#fffbd0';x.beginPath();x.arc(cx+30,cy+30,22,0,7);x.fill();x.stroke();x.fillStyle='#141414';x.font="800 22px Rubik";x.textAlign='center';x.fillText(e.square,cx+30,cy+38);
-  x.textAlign='left';x.font="700 20px Rubik";x.fillText(`Square ${e.square} · ${fmtDate(e.date)}`,cx,cy+tw+30);
-  TX[i].forEach((l,k)=>{x.font=l.b?"700 19px Rubik":"400 19px Rubik";x.fillStyle=l.b?'#141414':'#3a3728';x.fillText(l.t,cx,cy+tw+56+k*24)})}
+  x.textAlign='left';x.font="700 24px Rubik";x.fillText(`Square ${e.square} · ${fmtDate(e.date)}`,cx,cy+tw+32);
+  TX[i].forEach((l,k)=>{x.font=l.b?"700 24px Rubik":l.i?"italic 400 22px Rubik":"400 24px Rubik";x.fillStyle=l.b?'#141414':'#3a3728';x.fillText(l.t,cx,cy+tw+60+k*30)})}
  x.textAlign='center';x.fillStyle='#141414';x.font="400 22px Rubik";x.fillText('+ E V O Y T H',W/2,H-36);
  return new Promise(r=>c.toBlob(r,'image/jpeg',.9))}
 async function openRecap(auto){if($('recapDlg').open)return;if(auto!==true)auto=false;$('recapTitle').textContent='Your recap';
